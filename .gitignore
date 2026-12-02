@@ -1,0 +1,17 @@
+# Dependencias y build
+node_modules/
+dist/
+.astro/
+.vercel/
+test-results/
+playwright-report/
+
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log

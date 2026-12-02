@@ -1,0 +1,329 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import {
+  GDG_LINKTREE_URL,
+  SPEAKER,
+  TALK_META,
+  UEB_PHOTOS,
+  type KeynoteSlide,
+} from '@/data/talk';
+import speakerPhoto from '@/assets/persona/perfil2026.png';
+import gdgIsotipo from '@/assets/gdg/gdg-isotipo.svg?raw';
+
+import ueb1 from '@/assets/ueb/1.jpeg';
+import ueb2 from '@/assets/ueb/2.jpeg';
+import ueb3 from '@/assets/ueb/3.jpeg';
+import ueb4 from '@/assets/ueb/4.jpeg';
+import ueb5 from '@/assets/ueb/5.jpeg';
+import ueb6 from '@/assets/ueb/6.jpeg';
+import ueb7 from '@/assets/ueb/7.jpeg';
+import ueb8 from '@/assets/ueb/8.jpeg';
+
+const PHOTO_MAP: Record<string, ImageMetadata> = {
+  '1.jpeg': ueb1,
+  '2.jpeg': ueb2,
+  '3.jpeg': ueb3,
+  '4.jpeg': ueb4,
+  '5.jpeg': ueb5,
+  '6.jpeg': ueb6,
+  '7.jpeg': ueb7,
+  '8.jpeg': ueb8,
+};
+
+interface Props {
+  slide: KeynoteSlide;
+  index: number;
+  total: number;
+  gdgQrSvg: string;
+  talkQrSvg: string;
+  shareUrl: string;
+}
+
+const { slide, index, total, gdgQrSvg, talkQrSvg, shareUrl } = Astro.props;
+const isCover = slide.layout === 'cover';
+const isSplit2 =
+  slide.layout === 'audience' ||
+  slide.layout === 'productivity' ||
+  slide.layout === 'paradox' ||
+  slide.layout === 'community';
+const isThreeCol =
+  slide.layout === 'danger' ||
+  slide.layout === 'examples' ||
+  slide.layout === 'frontier' ||
+  slide.layout === 'antigravity' ||
+  slide.layout === 'action';
+---
+
+<section
+  id={`slide-${slide.num}`}
+  class:list={['k-slide', `k-slide--${slide.layout}`, { 'is-active': index === 0 }]}
+  data-slide
+  data-slide-index={index}
+  data-slide-layout={slide.layout}
+  data-accent={slide.accent}
+  aria-label={`${slide.num} de ${total} — ${slide.title}`}
+>
+  <div class="k-slide__inner">
+    {!isCover && (
+      <header class="k-slide__meta" data-anim="fade-down">
+        <span class="k-eyebrow">
+          <span class="k-eyebrow__dot" aria-hidden="true"></span>
+          {slide.eyebrow}
+        </span>
+        <span class="k-counter">{String(slide.num).padStart(2, '0')} / {String(total).padStart(2, '0')}</span>
+      </header>
+    )}
+
+    {isCover ? (
+      <div class="cover-canvas">
+        <div class="cover-orbits" aria-hidden="true">
+          <span class="orbit orbit--blue" data-anim="orbit"></span>
+          <span class="orbit orbit--red" data-anim="orbit"></span>
+          <span class="orbit orbit--yellow" data-anim="orbit"></span>
+          <span class="orbit orbit--green" data-anim="orbit"></span>
+        </div>
+
+        <div class="cover-badges" data-anim="fade-up">
+          <span class="gdg-chip">
+            <span class="gdg-chip__iso" set:html={gdgIsotipo} />
+            <span>GDG Santa Cruz</span>
+          </span>
+          <span class="k-eyebrow">{TALK_META.event}</span>
+          <span class="k-mono-tag">{TALK_META.date}</span>
+        </div>
+
+        <h1 class="cover-h1" data-anim="title-reveal">{slide.title}</h1>
+        <p class="cover-sub" data-anim="fade-up">{slide.subtitle}</p>
+        {slide.quote && (
+          <blockquote class="cover-quote" data-anim="fade-up">{slide.quote}</blockquote>
+        )}
+
+        <div class="cover-bottom" data-anim="fade-up">
+          <div class="cover-author">
+            <Image src={speakerPhoto} alt={SPEAKER.name} width={58} height={58} class="cover-author__img" />
+            <div>
+              <strong>{SPEAKER.name}</strong>
+              <small>{SPEAKER.headline}</small>
+            </div>
+          </div>
+
+          <button type="button" class="btn-start-keynote" data-start-presentation>
+            ▶ Iniciar presentación
+          </button>
+        </div>
+      </div>
+    ) : slide.layout === 'parental' ? (
+      <div class="parental-stage">
+        <div class="pa-plate" data-anim="stamp-slam" role="img" aria-label="Parental Advisory Explicit Content">
+          <div class="pa-plate__top">PARENTAL</div>
+          <div class="pa-plate__mid">ADVISORY</div>
+          <div class="pa-plate__bot">EXPLICIT CONTENT</div>
+        </div>
+
+        <div class="parental-copy">
+          <h2 class="k-title k-title--xl" data-anim="title-reveal">{slide.title}</h2>
+          <p class="k-subtitle" data-anim="fade-up">{slide.subtitle}</p>
+          {slide.quote && (
+            <blockquote class="k-callout k-callout--red" data-anim="fade-up">{slide.quote}</blockquote>
+          )}
+        </div>
+      </div>
+    ) : slide.layout === 'manifesto' ? (
+      <div class="manifesto-stage">
+        <div class="manifesto-rule" data-anim="line-grow" aria-hidden="true"></div>
+        <h2 class="manifesto-title" data-anim="title-reveal">{slide.title}</h2>
+        <p class="manifesto-sub" data-anim="fade-up">{slide.subtitle}</p>
+        {slide.quote && (
+          <blockquote class="manifesto-quote" data-anim="stagger-item">{slide.quote}</blockquote>
+        )}
+      </div>
+    ) : (
+      <div class="k-body">
+        <div class="k-head">
+          <h2 class="k-title" data-anim="title-reveal">{slide.title}</h2>
+          {slide.subtitle && <p class="k-subtitle" data-anim="fade-up">{slide.subtitle}</p>}
+        </div>
+
+        {slide.layout === 'speaker' && (
+          <div class="speaker-editorial">
+            <div class="speaker-left" data-anim="fade-up">
+              <Image src={speakerPhoto} alt={SPEAKER.name} width={220} height={220} class="speaker-portrait" />
+              <p class="speaker-summary">{SPEAKER.summary}</p>
+              <span class="k-mono-tag">{SPEAKER.location} · brayankgr@gmail.com</span>
+            </div>
+
+            <div class="speaker-ledger">
+              {SPEAKER.ledger.map((row) => (
+                <div class="ledger-item" data-accent={row.accent} data-anim="stagger-item">
+                  <div class="ledger-item__left">
+                    <strong>{row.value}</strong>
+                    <span>{row.label}</span>
+                  </div>
+                  <p>{row.detail}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {slide.layout === 'evolution' && slide.columns && (
+          <div class="evolution-rail">
+            <div class="evolution-track" data-anim="line-grow" aria-hidden="true"></div>
+            <div class="evolution-steps">
+              {slide.columns.map((col, idx) => (
+                <article class="evo-step" data-accent={col.accent ?? slide.accent} data-anim="stagger-item">
+                  <span class="evo-step__num">0{idx + 1}</span>
+                  <span class="k-tag">{col.tag}</span>
+                  <h3>{col.title}</h3>
+                  <p>{col.body}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {slide.layout === 'methodologies' && slide.columns && (
+          <div class="methodologies-stage">
+            <div class="sdd-banner" data-anim="fade-up">
+              <span class="k-tag">Foco principal en software · Spec-Driven Development</span>
+              <div class="sdd-chain">
+                <span>1. Spec funcional</span>
+                <em aria-hidden="true">→</em>
+                <span>2. Arquitectura y Spec técnica</span>
+                <em aria-hidden="true">→</em>
+                <span>3. Reglas (AGENTS.md) y Tests</span>
+                <em aria-hidden="true">→</em>
+                <span>4. Hitos</span>
+                <em aria-hidden="true">→</em>
+                <span>5. Ejecución agéntica</span>
+              </div>
+            </div>
+
+            <div class="editorial-3col">
+              {slide.columns.map((col) => (
+                <article class="ed-col" data-accent={col.accent ?? slide.accent} data-anim="stagger-item">
+                  <span class="k-tag">{col.tag}</span>
+                  <h3>{col.title}</h3>
+                  <p>{col.body}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {isSplit2 && slide.columns && (
+          <div class="editorial-2col">
+            {slide.columns.map((col) => (
+              <article class="ed-split" data-accent={col.accent ?? slide.accent} data-anim="stagger-item">
+                <span class="k-tag">{col.tag}</span>
+                <h3>{col.title}</h3>
+                <p>{col.body}</p>
+              </article>
+            ))}
+          </div>
+        )}
+
+        {isThreeCol && slide.columns && (
+          <div class="editorial-3col">
+            {slide.columns.map((col) => (
+              <article class="ed-col" data-accent={col.accent ?? slide.accent} data-anim="stagger-item">
+                <span class="k-tag">{col.tag}</span>
+                <h3>{col.title}</h3>
+                <p>{col.body}</p>
+              </article>
+            ))}
+          </div>
+        )}
+
+        {slide.layout === 'ueb-gallery' && (
+          <div class="ueb-mosaic">
+            {UEB_PHOTOS.map((photo) => {
+              const imgData = PHOTO_MAP[photo.file];
+              return (
+                <button
+                  type="button"
+                  class="ueb-photo-tile"
+                  data-anim="photo-pop"
+                  data-lightbox-open
+                  data-lightbox-caption={`${photo.tag} — ${photo.caption}`}
+                >
+                  <Image
+                    src={imgData}
+                    alt={photo.caption}
+                    width={640}
+                    height={420}
+                    class="ueb-photo-tile__img"
+                  />
+                  <span class="ueb-photo-tile__caption">
+                    <strong>{photo.tag}</strong>
+                    <small>{photo.caption}</small>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {slide.layout === 'closing' && (
+          <div class="closing-stage">
+            <div class="closing-qrs">
+              <div class="qr-panel" data-accent="blue" data-anim="stagger-item">
+                <div class="qr-svg-wrap" set:html={gdgQrSvg} />
+                <div>
+                  <span class="k-tag">Únete a la comunidad</span>
+                  <h3>GDG Santa Cruz · Linktree</h3>
+                  <a href={GDG_LINKTREE_URL} target="_blank" rel="noopener noreferrer" class="k-mono-link">
+                    {GDG_LINKTREE_URL} ↗
+                  </a>
+                </div>
+              </div>
+
+              <div class="qr-panel" data-accent="green" data-anim="stagger-item">
+                <div class="qr-svg-wrap" set:html={talkQrSvg} />
+                <div>
+                  <span class="k-tag">Esta presentación web</span>
+                  <h3>Ver en tu celular</h3>
+                  <span class="k-mono-link">{shareUrl}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="closing-right" data-anim="fade-up">
+              <div class="closing-author">
+                <Image src={speakerPhoto} alt={SPEAKER.name} width={76} height={76} class="closing-avatar" />
+                <div>
+                  <h3>{SPEAKER.name}</h3>
+                  <p>{TALK_META.community}</p>
+                </div>
+              </div>
+
+              <div class="closing-links-list">
+                {SPEAKER.contacts.map((c) => (
+                  <a href={c.href} target="_blank" rel="noopener noreferrer" class="closing-link-row">
+                    <span>{c.label}</span>
+                    <strong>{c.value} ↗</strong>
+                  </a>
+                ))}
+                {TALK_META.workshops.map((w) => (
+                  <a href={w.url} target="_blank" rel="noopener noreferrer" class="closing-link-row closing-link-row--accent">
+                    <span>Recurso complementario</span>
+                    <strong>{w.label} ↗</strong>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {slide.quote && (
+          <blockquote class="k-callout" data-anim="fade-up">{slide.quote}</blockquote>
+        )}
+
+        {slide.footnote && (
+          <p class="k-footnote" data-anim="fade-up">{slide.footnote}</p>
+        )}
+      </div>
+    )}
+  </div>
+</section>

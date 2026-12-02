@@ -1,0 +1,110 @@
+---
+import '@/styles/fonts.css';
+import '@/styles/tokens.css';
+import '@/styles/keynote.css';
+import logoLight from '@/assets/gdg/gdg-logo-light.svg?raw';
+import logoDark from '@/assets/gdg/gdg-logo-dark.svg?raw';
+import { GDG_LINKTREE_URL, SLIDES, TALK_META } from '@/data/talk';
+import { generateQrSvg } from '@/lib/qr';
+import SlideView from '@/components/SlideView.astro';
+
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? 'https://charla-expotech-ueb-2026.vercel.app';
+const gdgQrSvg = await generateQrSvg(GDG_LINKTREE_URL);
+const talkQrSvg = await generateQrSvg(siteUrl);
+---
+
+<!doctype html>
+<html lang="es" data-theme="light" data-accent="blue">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{TALK_META.shortTitle} · Feria Expotech UEB 2026 · GDG Santa Cruz</title>
+    <meta
+      name="description"
+      content="El nuevo estándar de la ingeniería: dirigir agentes de IA para crear software, investigación y negocio. Conferencia GDG Santa Cruz en Feria Expotech UEB 2026."
+    />
+  </head>
+  <body data-mode="plano">
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="top-spectrum" aria-hidden="true">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div class="progress-rail" data-progress-rail aria-hidden="true"></div>
+
+    <header class="flat-bar">
+      <div class="flat-bar__left">
+        <a href="#slide-1" class="gdg-brand" aria-label="GDG Santa Cruz">
+          <span class="gdg-brand__light" set:html={logoLight} />
+          <span class="gdg-brand__dark" set:html={logoDark} />
+        </a>
+      </div>
+
+      <div class="flat-bar__right">
+        <button type="button" class="pill-btn" data-toggle-theme>🌙 Oscuro</button>
+        <button type="button" class="pill-btn" data-open-index>⊞ Índice</button>
+        <button type="button" class="btn-start-keynote" data-start-presentation>
+          ▶ Iniciar presentación
+        </button>
+      </div>
+    </header>
+
+    <main class="keynote-stage">
+      {SLIDES.map((slide, idx) => (
+        <SlideView
+          slide={slide}
+          index={idx}
+          total={SLIDES.length}
+          gdgQrSvg={gdgQrSvg}
+          talkQrSvg={talkQrSvg}
+          shareUrl={siteUrl}
+        />
+      ))}
+    </main>
+
+    <nav class="pres-hud" aria-label="Controles de presentación">
+      <button type="button" class="hud-btn" data-hud-prev aria-label="Diapositiva anterior">←</button>
+      <span class="hud-count" data-hud-count>01 / {String(SLIDES.length).padStart(2, '0')}</span>
+      <button type="button" class="hud-btn" data-hud-next aria-label="Siguiente diapositiva">→</button>
+      <button type="button" class="hud-btn" data-open-index title="Índice (O)">⊞</button>
+      <button type="button" class="hud-btn" data-toggle-theme title="Cambiar tema (T)">🌙</button>
+      <button type="button" class="hud-btn hud-btn--exit" data-exit-presentation title="Salir (Esc)">Salir</button>
+    </nav>
+
+    <div class="blackout-screen" data-blackout hidden role="status" aria-live="polite">
+      Pantalla en pausa · Pulsa B, Esc o haz clic para continuar
+    </div>
+
+    <div class="modal-backdrop" data-index-modal hidden role="dialog" aria-modal="true" aria-label="Índice de diapositivas">
+      <div class="modal-box">
+        <div class="modal-head">
+          <h2 style="margin: 0;">Mapa de la conferencia ({SLIDES.length} diapositivas)</h2>
+          <button type="button" class="hud-btn" data-close-index>Cerrar (Esc)</button>
+        </div>
+        <div class="index-grid">
+          {SLIDES.map((s, idx) => (
+            <button type="button" class="index-item" data-jump-index={idx}>
+              <small>{String(s.num).padStart(2, '0')} · {s.eyebrow}</small>
+              <strong>{s.title}</strong>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" data-lightbox-modal hidden role="dialog" aria-modal="true" aria-label="Vista ampliada de fotografía">
+      <div class="modal-box" style="max-width: 960px;">
+        <div class="modal-head">
+          <strong data-lightbox-caption>Actividad en la UEB</strong>
+          <button type="button" class="hud-btn" data-close-lightbox>Cerrar (Esc)</button>
+        </div>
+        <figure class="lightbox-figure">
+          <img data-lightbox-img src="" alt="" />
+        </figure>
+      </div>
+    </div>
+
+    <script>
+      import '@/scripts/keynote-engine';
+    </script>
+  </body>
+</html>

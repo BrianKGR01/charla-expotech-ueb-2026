@@ -19,6 +19,8 @@ import visAgentic from '@/assets/visuals/agentic.jpg';
 import visArchitecture from '@/assets/visuals/architecture.jpg';
 import visParadigm from '@/assets/visuals/paradigm.jpg';
 import visVersus from '@/assets/visuals/versus.jpg';
+import visDevs from '@/assets/visuals/devs.jpg';
+import visNonDevs from '@/assets/visuals/nondevs.jpg';
 
 import ueb1 from '@/assets/ueb/1.jpeg';
 import ueb2 from '@/assets/ueb/2.jpeg';
@@ -208,7 +210,7 @@ const visualAsset = slide.visual ? VISUAL_MAP[slide.visual] : undefined;
           <div class="audience-visual-split">
             <article class="aud-side" data-accent="blue" data-step="1">
               <div class="aud-photo">
-                <Image src={ueb1} alt="Estudiantes de Ingeniería en Sistemas en laboratorio UEB" width={720} height={420} />
+                <Image src={visDevs} alt="Ilustración de desarrollo de software e Ingeniería en Sistemas" width={760} height={428} />
               </div>
               <span class="k-pill-tag">{slide.columns[0].tag}</span>
               <h3>{slide.columns[0].title}</h3>
@@ -217,7 +219,7 @@ const visualAsset = slide.visual ? VISUAL_MAP[slide.visual] : undefined;
 
             <article class="aud-side" data-accent="green" data-step="2">
               <div class="aud-photo">
-                <Image src={ueb3} alt="Laboratorio de Electrónica y Robótica en la UEB" width={720} height={420} />
+                <Image src={visNonDevs} alt="Ilustración de Electrónica, Electromecánica, robótica y negocios" width={760} height={428} />
               </div>
               <span class="k-pill-tag">{slide.columns[1].tag}</span>
               <h3>{slide.columns[1].title}</h3>
@@ -508,7 +510,7 @@ const visualAsset = slide.visual ? VISUAL_MAP[slide.visual] : undefined;
         )}
 
         {slide.layout === 'sdd-main' && (
-          <div class="sdd-hero-diagram">
+          <div class="sdd-hero-diagram" data-sdd-assembly>
             <div class="sdd-big-grid">
               <div class="sdd-big-step" data-accent="blue" data-step="1">
                 <span class="sdd-big-num">01</span>
@@ -518,12 +520,12 @@ const visualAsset = slide.visual ? VISUAL_MAP[slide.visual] : undefined;
               <div class="sdd-big-step" data-accent="green" data-step="2">
                 <span class="sdd-big-num">02</span>
                 <h3>Arquitectura y BD</h3>
-                <p>Modelo de datos, backend, APIs, seguridad y decisiones (ADR).</p>
+                <p>Modelo de datos, backend, APIs, seguridad y decisiones.</p>
               </div>
               <div class="sdd-big-step" data-accent="yellow" data-step="3">
                 <span class="sdd-big-num">03</span>
                 <h3>AGENTS.md y Tests</h3>
-                <p>Contrato explícito para los agentes y pruebas unitarias + E2E.</p>
+                <p>Contrato para los agentes y pruebas unitarias + E2E.</p>
               </div>
               <div class="sdd-big-step" data-accent="red" data-step="4">
                 <span class="sdd-big-num">04</span>
@@ -536,27 +538,120 @@ const visualAsset = slide.visual ? VISUAL_MAP[slide.visual] : undefined;
                 <p>Agentes construyendo, probando y desplegando con control.</p>
               </div>
             </div>
+
+            <!-- Diagrama secuencial que se ensambla pieza por pieza ("tac, tac, tac") -->
+            <div class="sdd-assembly-board" aria-label="Ensamblaje secuencial de Spec-Driven Development">
+              <div class="asm-piece" data-accent="blue" data-asm-piece="1">
+                <svg viewBox="0 0 64 44" aria-hidden="true">
+                  <rect x="8" y="4" width="48" height="36" rx="6" />
+                  <path d="M16 14h24M16 22h32M16 30h18" />
+                </svg>
+                <strong>PLANO · SPEC</strong>
+                <small>Qué construimos</small>
+              </div>
+
+              <div class="asm-connector" data-asm-link="2" aria-hidden="true"><span></span></div>
+
+              <div class="asm-piece" data-accent="green" data-asm-piece="2">
+                <svg viewBox="0 0 64 44" aria-hidden="true">
+                  <ellipse cx="32" cy="11" rx="18" ry="5" />
+                  <path d="M14 11v22c0 2.8 8 5 18 5s18-2.2 18-5V11" />
+                  <path d="M14 22c0 2.8 8 5 18 5s18-2.2 18-5" />
+                </svg>
+                <strong>ARQUITECTURA</strong>
+                <small>BD · Backend · API</small>
+              </div>
+
+              <div class="asm-connector" data-asm-link="3" aria-hidden="true"><span></span></div>
+
+              <div class="asm-piece" data-accent="yellow" data-asm-piece="3">
+                <svg viewBox="0 0 64 44" aria-hidden="true">
+                  <path d="M32 4L50 11v12c0 10-7.5 16-18 18C21.5 39 14 33 14 23V11L32 4Z" />
+                  <path d="M24 22l5 5 11-11" />
+                </svg>
+                <strong>REGLAS + TESTS</strong>
+                <small>Red de seguridad</small>
+              </div>
+
+              <div class="asm-connector" data-asm-link="4" aria-hidden="true"><span></span></div>
+
+              <div class="asm-piece" data-accent="red" data-asm-piece="4">
+                <svg viewBox="0 0 64 44" aria-hidden="true">
+                  <rect x="6" y="10" width="14" height="24" rx="4" />
+                  <rect x="25" y="6" width="14" height="32" rx="4" />
+                  <rect x="44" y="14" width="14" height="20" rx="4" />
+                </svg>
+                <strong>HITOS</strong>
+                <small>Bloques en orden</small>
+              </div>
+
+              <div class="asm-connector" data-asm-link="5" aria-hidden="true"><span></span></div>
+
+              <div class="asm-piece asm-piece--final" data-accent="blue" data-asm-piece="5">
+                <svg viewBox="0 0 64 44" aria-hidden="true">
+                  <circle cx="32" cy="22" r="14" />
+                  <path d="M25 22l5 5 10-10" />
+                  <path d="M8 22h8M48 22h8" />
+                </svg>
+                <strong>PRODUCCIÓN ✓</strong>
+                <small>Agentes verificados</small>
+              </div>
+            </div>
           </div>
         )}
 
         {slide.layout === 'other-methods' && slide.columns && (
-          <div class="editorial-3col">
+          <div class="editorial-3col editorial-3col--methods">
             {slide.columns.map((col, idx) => (
-              <article class="ed-col" data-accent={col.accent ?? slide.accent} data-step={idx + 1}>
-                <div class="vec-icon" aria-hidden="true">
-                  {col.icon === 'science' && (
-                    <svg viewBox="0 0 48 48"><circle cx="20" cy="20" r="11" /><path d="M28 28l11 11M15 20h10M20 15v10" /></svg>
-                  )}
-                  {col.icon === 'chip' && (
-                    <svg viewBox="0 0 48 48"><rect x="14" y="14" width="20" height="20" rx="3" /><path d="M19 6v8M29 6v8M19 34v8M29 34v8M6 19h8M6 29h8M34 19h8M34 29h8" /></svg>
-                  )}
-                  {col.icon === 'rocket' && (
-                    <svg viewBox="0 0 48 48"><path d="M28 8c8 0 12 4 12 12-4 7-11 14-18 18l-8-8c4-7 11-14 18-22Z" /><circle cx="29" cy="19" r="3" /><path d="M14 30l-6 10 10-6" /></svg>
-                  )}
-                </div>
+              <article class="ed-col ed-col--method" data-accent={col.accent ?? slide.accent} data-step={idx + 1}>
                 <span class="k-pill-tag">{col.tag}</span>
                 <h3>{col.title}</h3>
                 <p>{col.body}</p>
+
+                <div class="method-diagram" aria-hidden="true">
+                  {col.icon === 'science' && (
+                    <svg viewBox="0 0 320 112">
+                      <rect x="6" y="16" width="88" height="36" rx="10" class="md-box" />
+                      <text x="50" y="39" class="md-txt">Hipótesis</text>
+                      <path d="M94 34h20M108 28l6 6-6 6" class="md-line" />
+                      <rect x="116" y="16" width="90" height="36" rx="10" class="md-box" />
+                      <text x="161" y="39" class="md-txt">Fuentes</text>
+                      <path d="M206 34h20M220 28l6 6-6 6" class="md-line" />
+                      <rect x="228" y="16" width="86" height="36" rx="10" class="md-box md-box--fill" />
+                      <text x="271" y="39" class="md-txt">Validación</text>
+                      <path d="M271 52v28a14 14 0 0 1-14 14H64a14 14 0 0 1-14-14V58M44 64l6-8 6 8" class="md-loop" />
+                      <text x="160" y="88" class="md-sub">Bucle de revisión crítica</text>
+                    </svg>
+                  )}
+                  {col.icon === 'chip' && (
+                    <svg viewBox="0 0 320 112">
+                      <rect x="6" y="14" width="86" height="34" rx="9" class="md-box" />
+                      <text x="49" y="35" class="md-txt">Datasheet</text>
+                      <path d="M92 31h20M106 25l6 6-6 6" class="md-line" />
+                      <rect x="114" y="14" width="92" height="34" rx="9" class="md-box" />
+                      <text x="160" y="35" class="md-txt">Circuito+FW</text>
+                      <path d="M206 31h20M220 25l6 6-6 6" class="md-line" />
+                      <rect x="228" y="14" width="86" height="34" rx="9" class="md-box md-box--fill" />
+                      <text x="271" y="35" class="md-txt">Simular</text>
+                      <path d="M24 84 L58 84 L74 64 L92 98 L110 72 L128 84 L216 84" class="md-wave" />
+                      <rect x="220" y="68" width="94" height="32" rx="9" class="md-box md-box--fill" />
+                      <text x="267" y="88" class="md-txt">Banco ✓</text>
+                    </svg>
+                  )}
+                  {col.icon === 'rocket' && (
+                    <svg viewBox="0 0 320 112">
+                      <rect x="6" y="64" width="84" height="34" rx="9" class="md-box" />
+                      <text x="48" y="85" class="md-txt">Problema</text>
+                      <path d="M90 81h18M102 75l6 6-6 6" class="md-line" />
+                      <rect x="112" y="42" width="94" height="34" rx="9" class="md-box" />
+                      <text x="159" y="63" class="md-txt">MVP (días)</text>
+                      <path d="M206 59h18M218 53l6 6-6 6" class="md-line" />
+                      <rect x="228" y="16" width="86" height="34" rx="9" class="md-box md-box--fill" />
+                      <text x="271" y="37" class="md-txt">Clientes ✓</text>
+                      <path d="M20 50 C90 48, 160 28, 222 14" class="md-loop" />
+                    </svg>
+                  )}
+                </div>
               </article>
             ))}
           </div>

@@ -61,11 +61,17 @@ function initKeynote() {
     pulseTween?.kill();
     pulseTween = null;
     gsap.set(slides, { clearProps: 'all' });
-    gsap.set('[data-anim], [data-step], [data-evo-fill], [data-sdd-chip], .ag-pulse, .ueb-tour__frame, .ueb-tour__img', {
-      clearProps: 'all',
-    });
+    gsap.set(
+      '[data-anim], [data-step], [data-evo-fill], [data-sdd-chip], [data-asm-piece], [data-asm-link] span, .ag-pulse, .ueb-tour__frame, .ueb-tour__img',
+      {
+        clearProps: 'all',
+      },
+    );
     document.querySelectorAll<HTMLElement>('[data-step]').forEach((el) => {
       el.removeAttribute('data-revealed');
+    });
+    document.querySelectorAll<HTMLElement>('[data-asm-piece], [data-asm-link]').forEach((el) => {
+      el.removeAttribute('data-assembled');
     });
   }
 
@@ -295,6 +301,45 @@ function initKeynote() {
     }
   }
 
+  function syncSddAssembly(slideEl: HTMLElement, stepNum: number, animateLatest = false) {
+    if (!slideEl.querySelector('[data-sdd-assembly]')) return;
+
+    slideEl.querySelectorAll<HTMLElement>('[data-asm-piece]').forEach((piece) => {
+      const n = Number(piece.dataset.asmPiece ?? 0);
+      if (n <= stepNum) {
+        piece.setAttribute('data-assembled', 'true');
+        if (animateLatest && n === stepNum && !prefersReducedMotion()) {
+          gsap.fromTo(
+            piece,
+            { y: -44, scale: 1.14, opacity: 0 },
+            { y: 0, scale: 1, opacity: 1, duration: 0.48, ease: 'back.out(1.9)', clearProps: 'transform' },
+          );
+        } else {
+          gsap.set(piece, { clearProps: 'all' });
+        }
+      } else {
+        piece.removeAttribute('data-assembled');
+        gsap.set(piece, { clearProps: 'all' });
+      }
+    });
+
+    slideEl.querySelectorAll<HTMLElement>('[data-asm-link]').forEach((link) => {
+      const n = Number(link.dataset.asmLink ?? 0);
+      const bar = link.querySelector('span');
+      if (n <= stepNum) {
+        link.setAttribute('data-assembled', 'true');
+        if (bar && animateLatest && n === stepNum && !prefersReducedMotion()) {
+          gsap.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: 'expo.out' });
+        } else if (bar) {
+          gsap.set(bar, { scaleX: 1 });
+        }
+      } else {
+        link.removeAttribute('data-assembled');
+        if (bar) gsap.set(bar, { scaleX: 0 });
+      }
+    });
+  }
+
   function revealStepElement(el: HTMLElement) {
     el.setAttribute('data-revealed', 'true');
     if (prefersReducedMotion()) return;
@@ -310,6 +355,15 @@ function initKeynote() {
         bar,
         { scaleX: 0, transformOrigin: 'left center' },
         { scaleX: 1, duration: 0.9, ease: 'expo.out', clearProps: 'transform' },
+      );
+    }
+
+    const methodDiagram = el.querySelector<HTMLElement>('.method-diagram');
+    if (methodDiagram) {
+      gsap.fromTo(
+        methodDiagram,
+        { y: 18, opacity: 0, scale: 0.96 },
+        { y: 0, opacity: 1, scale: 1, duration: 0.55, delay: 0.14, ease: 'power3.out', clearProps: 'transform' },
       );
     }
   }
@@ -335,6 +389,7 @@ function initKeynote() {
       history.replaceState(null, '', `#/${currentIndex + 1}`);
       slideEl.scrollTop = 0;
       animateSlideEntrance(slideEl, direction);
+      syncSddAssembly(slideEl, revealedSteps, false);
       if (isUebTourSlide(slideEl)) {
         selectUebPhoto(slideEl, activeTourIndex);
       }
@@ -361,6 +416,7 @@ function initKeynote() {
       revealedSteps += 1;
       revealStepElement(nextStep);
       updateEvolutionBar(slideEl, steps.length, revealedSteps);
+      syncSddAssembly(slideEl, revealedSteps, true);
       syncChrome();
       return;
     }
@@ -384,6 +440,7 @@ function initKeynote() {
       revealedSteps -= 1;
       steps[revealedSteps]?.removeAttribute('data-revealed');
       updateEvolutionBar(slideEl, steps.length, revealedSteps);
+      syncSddAssembly(slideEl, revealedSteps, false);
       syncChrome();
       return;
     }

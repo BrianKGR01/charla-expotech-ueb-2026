@@ -236,8 +236,8 @@ export const SLIDES: KeynoteSlide[] = [
     columns: [
       {
         tag: 'Ingeniería e Investigación',
-        title: 'Estado del arte en horas',
-        body: 'Carga 20 papers y datasheets de Sistemas, Electrónica o Electromecánica en un cuaderno de contexto para cruzar especificaciones y preparar tu defensa.',
+        title: 'Analizar decenas de fuentes en horas',
+        body: 'Carga 20 artículos, manuales o fichas técnicas de Sistemas, Electrónica o Electromecánica en un cuaderno de contexto para comparar datos, detectar contradicciones y preparar tu defensa.',
         accent: 'blue',
         icon: 'lab',
       },

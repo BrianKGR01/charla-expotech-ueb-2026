@@ -1,8 +1,5 @@
 import type { AccentColor } from '@/lib/navigation';
 
-/**
- * URL editable en una sola línea: reemplaza con el Linktree exacto de GDG Santa Cruz cuando lo confirmes.
- */
 export const GDG_LINKTREE_URL = 'https://linktr.ee/GDG.SantaCruz';
 
 export const TALK_META = {
@@ -66,20 +63,25 @@ export const UEB_PHOTOS: UebPhoto[] = [
 export type KeynoteLayout =
   | 'cover'
   | 'speaker'
-  | 'parental'
+  | 'parental-full'
   | 'audience'
-  | 'danger'
-  | 'productivity'
+  | 'paradigm'
+  | 'block-divider'
+  | 'productivity-generic'
   | 'examples'
   | 'evolution'
-  | 'frontier'
+  | 'frontier-press'
   | 'antigravity'
-  | 'paradox'
-  | 'methodologies'
+  | 'erp-benchmark'
+  | 'obsolete'
+  | 'versus-visual'
+  | 'sdd-main'
+  | 'other-methods'
   | 'manifesto'
+  | 'block-divider-photo'
   | 'community'
   | 'ueb-gallery'
-  | 'action'
+  | 'action-visual'
   | 'closing';
 
 export interface KeynoteColumn {
@@ -87,6 +89,7 @@ export interface KeynoteColumn {
   title: string;
   body: string;
   accent?: AccentColor;
+  icon?: string;
 }
 
 export interface KeynoteSlide {
@@ -96,6 +99,8 @@ export interface KeynoteSlide {
   subtitle?: string;
   accent: AccentColor;
   layout: KeynoteLayout;
+  visual?: 'productivity' | 'agentic' | 'architecture' | 'paradigm' | 'versus' | 'twoworlds' | 'ueb4';
+  blockNumber?: string;
   columns?: KeynoteColumn[];
   quote?: string;
   footnote?: string;
@@ -121,119 +126,154 @@ export const SLIDES: KeynoteSlide[] = [
   },
   {
     num: 3,
-    eyebrow: 'Aviso antes de empezar',
-    title: 'Verdades incómodas sin filtro',
-    subtitle: 'Esta charla cuestiona prácticas cómodas y rutinas antiguas en ingeniería y tecnología.',
+    eyebrow: 'Explicit Content',
+    title: 'Parental Advisory · Explicit Content',
     accent: 'red',
-    layout: 'parental',
-    quote: 'Puede provocar ganas urgentes de actualizar lo que estás aprendiendo hoy — sin esperar a que cambie la malla curricular.',
+    layout: 'parental-full',
   },
   {
     num: 4,
     eyebrow: 'Lectura de sala · Levanten la mano',
     title: '¿Quién está hoy en este auditorio?',
-    subtitle: 'Dos paradigmas en un mismo lugar. Hoy hablamos directo para ambos.',
+    subtitle: 'Dos perfiles en un mismo lugar. Hoy hablamos directo para ambos.',
     accent: 'green',
     layout: 'audience',
+    visual: 'twoworlds',
     columns: [
       {
         tag: 'Grupo 01 · Developers',
         title: 'Sistemas y quienes programan',
-        body: 'El salto de escribir sintaxis a orquestar agentes, arquitectura, Spec-Driven Development y software profesional.',
+        body: 'De escribir sintaxis a orquestar agentes, arquitectura, metodologías estructuradas y software profesional.',
         accent: 'blue',
       },
       {
         tag: 'Grupo 02 · No-Developers',
         title: 'Electrónica, Electromecánica, negocios y público general',
-        body: 'Automatizar tareas reales, acelerar investigaciones con cuadernos inteligentes y prototipar ideas sin bloquearte por el código.',
+        body: 'Automatizar tareas reales, acelerar investigaciones con contexto fiel y prototipar ideas sin bloquearte por el código.',
         accent: 'green',
       },
     ],
   },
   {
     num: 5,
-    eyebrow: 'Gancho · Cambio de paradigma',
+    eyebrow: 'Cambio de paradigma',
     title: '¿Quién siente que su trabajo o carrera peligra hoy?',
-    subtitle: 'Respuesta honesta: sí peligra… si sigues trabajando como en 2022.',
+    subtitle: 'Respuesta honesta: sí peligra… si sigues trabajando como hace tres años.',
     accent: 'red',
-    layout: 'danger',
+    layout: 'paradigm',
+    visual: 'paradigm',
     columns: [
       {
         tag: 'Ya transformado',
         title: 'Automatizado hoy',
-        body: 'Código repetitivo (CRUDs/boilerplate), pruebas manuales básicas, traducción corporativa, redacción estándar y soporte nivel 1.',
+        body: 'Código repetitivo (CRUDs/boilerplate), pruebas manuales básicas, traducción, redacción estándar y soporte nivel 1.',
         accent: 'red',
       },
       {
         tag: 'En transición acelerada',
         title: 'Cambiando ahora mismo',
-        body: 'Análisis de datos y BI, primer filtro legal/financiero, atención comercial con agentes (WhatsApp/CRM), revisión de papers y diseño asistido.',
+        body: 'Análisis de datos y BI, primer filtro legal/financiero, atención comercial por agentes (WhatsApp/CRM) y diseño asistido.',
         accent: 'yellow',
       },
       {
         tag: 'Lo que sube de valor',
         title: 'El nuevo diferencial humano',
-        body: 'Criterio de negocio, arquitectura de sistemas, verificación rigurosa, pensamiento crítico y capacidad de dirigir agentes.',
+        body: 'Criterio de negocio, arquitectura de sistemas, verificación rigurosa, pensamiento crítico y dirección de agentes.',
         accent: 'green',
       },
     ],
   },
+
+  // BLOQUE 1 · PRODUCTIVIDAD Y CONOCIMIENTO
   {
     num: 6,
-    eyebrow: 'Bloque 1 · Productividad para todos',
-    title: 'Gemini y NotebookLM: tu multiplicador diario',
-    subtitle: 'No necesitas ser programador para multiplicar tu velocidad de estudio, investigación y trabajo.',
+    eyebrow: 'Bloque 1',
+    blockNumber: '01',
+    title: 'IA para productividad y conocimiento',
+    subtitle: 'Lo que hoy cualquiera puede lograr — seas o no programador.',
     accent: 'blue',
-    layout: 'productivity',
-    columns: [
-      {
-        tag: 'Google Gemini',
-        title: 'Modelos según la tarea + automatización',
-        body: 'Elige modelos rápidos para el día a día o razonamiento profundo para análisis complejos. Guarda contextos reutilizables y automatiza resúmenes, extracción de datos y tareas repetitivas.',
-        accent: 'blue',
-      },
-      {
-        tag: 'Google NotebookLM',
-        title: 'Cuadernos inteligentes con tus fuentes',
-        body: 'Sube papers, libros, normativas, datasheets o avances de tu proyecto. Conserva contexto cerrado y verificable, genera guías, conexiones cruzadas y resúmenes de estudio sin inventos.',
-        accent: 'green',
-      },
-    ],
-    footnote: 'Otros aliados del ecosistema: Claude · ChatGPT · y n8n para perfiles técnicos que automatizan flujos entre APIs, correos, WhatsApp y bases de datos.',
+    layout: 'block-divider',
+    visual: 'productivity',
   },
   {
     num: 7,
+    eyebrow: 'Bloque 1 · Productividad para todos',
+    title: 'IA para productividad y conocimiento',
+    subtitle: 'No necesitas ser programador para multiplicar tu velocidad de estudio, investigación y trabajo.',
+    accent: 'blue',
+    layout: 'productivity-generic',
+    columns: [
+      {
+        tag: 'Automatización diaria',
+        title: 'Delega tareas repetitivas',
+        body: 'Resúmenes de reuniones, extracción de datos de PDFs o planillas, clasificación de mensajes y generación de reportes sin hacerlo a mano.',
+        accent: 'blue',
+        icon: 'auto',
+      },
+      {
+        tag: 'Contexto persistente',
+        title: 'Cuadernos cerrados con tus fuentes',
+        body: 'Centraliza papers, libros, normativas, datasheets o apuntes en un solo espacio verificable para estudiar e investigar sin inventos.',
+        accent: 'green',
+        icon: 'notebook',
+      },
+      {
+        tag: 'Razonamiento a medida',
+        title: 'Elige la potencia según el reto',
+        body: 'Desde modelos ultrarrápidos para tu rutina hasta modelos de razonamiento profundo para cruzar información y tomar mejores decisiones.',
+        accent: 'yellow',
+        icon: 'brain',
+      },
+    ],
+  },
+  {
+    num: 8,
     eyebrow: 'Bloque 1 · Aplicado a la Expotech',
-    title: '3 formas de usarlo desde mañana',
-    subtitle: 'Productividad concreta para investigación, ingeniería y negocio.',
+    title: 'Ejemplos reales que puedes aplicar mañana',
+    subtitle: 'Productividad tangible para investigación, ingeniería y negocio.',
     accent: 'green',
     layout: 'examples',
     columns: [
       {
         tag: 'Ingeniería e Investigación',
         title: 'Estado del arte en horas',
-        body: 'Carga 20 papers y datasheets de Sistemas, Electrónica o Electromecánica en NotebookLM para cruzar especificaciones, detectar brechas y preparar tu defensa.',
+        body: 'Carga 20 papers y datasheets de Sistemas, Electrónica o Electromecánica en un cuaderno de contexto para cruzar especificaciones y preparar tu defensa.',
         accent: 'blue',
+        icon: 'lab',
       },
       {
         tag: 'Proyectos con Intención de Negocio',
         title: 'De notas sueltas a operación',
-        body: 'Automatiza clasificación de prospectos, actas de reuniones, análisis de costos y reportes semanales combinando Gemini con flujos en n8n.',
+        body: 'Automatiza seguimiento de clientes, actas de reuniones, análisis de costos y reportes semanales conectando IA con flujos automáticos.',
         accent: 'yellow',
+        icon: 'biz',
       },
       {
-        tag: 'Público General',
+        tag: 'Día a día profesional',
         title: 'Cero fricción documental',
-        body: 'Convierte PDFs extensos, audios de clase o hojas de cálculo desordenadas en planes claros, comparativas y checklists accionables en minutos.',
+        body: 'Convierte PDFs extensos, audios de clase o planillas desordenadas en planes claros, comparativas y checklists accionables en minutos.',
         accent: 'green',
+        icon: 'doc',
       },
     ],
   },
+
+  // BLOQUE 2 · LA ERA AGÉNTICA
   {
-    num: 8,
-    eyebrow: 'Bloque 2 · La Era Agéntica',
+    num: 9,
+    eyebrow: 'Bloque 2',
+    blockNumber: '02',
+    title: 'La Era Agéntica',
+    subtitle: 'Antes escribías código línea por línea. Hoy diriges agentes autónomos.',
+    accent: 'yellow',
+    layout: 'block-divider',
+    visual: 'agentic',
+  },
+  {
+    num: 10,
+    eyebrow: 'Bloque 2 · Evolución del trabajo con IA',
     title: 'De escribir prompts a dirigir sistemas agénticos',
-    subtitle: 'Tres saltos generacionales en apenas tres años.',
+    subtitle: 'Tres saltos generacionales en menos de tres años.',
     accent: 'yellow',
     layout: 'evolution',
     columns: [
@@ -242,52 +282,35 @@ export const SLIDES: KeynoteSlide[] = [
         title: 'Prompting («Prompt Engineer»)',
         body: 'Chats aislados: pedías un texto o fragmento de código, copiabas, pegabas y corregías todo a mano.',
         accent: 'blue',
+        icon: 'prompt',
       },
       {
         tag: '2025 · Fase 2',
         title: 'Looping y Vibe Coding',
-        body: 'Agentes en bucle (loop) que prueban y corrigen solos. Impresionante para demos, pero frágil cuando el sistema crece.',
+        body: 'Agentes en bucle (loop) que prueban y corrigen solos. Rápidos para demos, pero frágiles cuando el sistema crece.',
         accent: 'yellow',
+        icon: 'loop',
       },
       {
         tag: '2026 · Fase 3 (Hoy)',
         title: 'Era Agéntica Estructurada',
-        body: 'Entornos como Google Antigravity trabajando con especificaciones, arquitectura, pruebas automatizadas y control real.',
+        body: 'Entornos agénticos trabajando con especificaciones, arquitectura, pruebas automatizadas y control real.',
         accent: 'green',
+        icon: 'orchestra',
       },
     ],
   },
   {
-    num: 9,
+    num: 11,
     eyebrow: 'Bloque 2 · Frontera científica 2026',
-    title: 'Los últimos modelos ya fueron más allá del software',
-    subtitle: 'Los modelos intermedios ya programan muy bien. La carrera actual apunta a ciencia dura, matemáticas y hardware.',
-    accent: 'blue',
-    layout: 'frontier',
-    columns: [
-      {
-        tag: 'Matemáticas · Problemas del Milenio',
-        title: 'Navier–Stokes e Hipótesis de Riemann',
-        body: 'En 2026 enjambres de agentes (OpenAI, sept. 2026) y flujos con Claude + Lean/Mathlib (nov. 2026) produjeron avances formalizados en computadora sobre ambos retos históricos, hoy bajo escrutinio académico.',
-        accent: 'red',
-      },
-      {
-        tag: 'Biología y Bioquímica',
-        title: 'AlphaFold 3 y AlphaEvolve',
-        body: 'Modelado de proteínas e interacciones moleculares y descubrimiento de nuevos algoritmos y materiales acelerando años de laboratorio.',
-        accent: 'green',
-      },
-      {
-        tag: 'Hardware, Física y Nanotecnología',
-        title: 'Diseño de chips y simulación',
-        body: 'Optimización de diseño físico de chips (AlphaChip), asistencia en circuitos/PCB y simulaciones físicas complejas.',
-        accent: 'blue',
-      },
-    ],
-    footnote: 'Nota de rigor: las formalizaciones en Lean sobre Problemas del Milenio están en revisión por pares ante la comunidad matemática (el Clay Institute mantiene los premios oficialmente abiertos), pero confirman la escala del salto.',
+    title: 'Los modelos de frontera ya sobrepasaron el software',
+    subtitle: 'Los modelos intermedios ya programan muy bien. La frontera 2026 compite en ciencia dura, matemáticas y hardware.',
+    accent: 'red',
+    layout: 'frontier-press',
+    footnote: 'Nota de rigor: las formalizaciones en Lean sobre Problemas del Milenio atraviesan revisión por pares en la comunidad matemática (el Clay Institute mantiene los premios abiertos), pero confirman la magnitud histórica del salto.',
   },
   {
-    num: 10,
+    num: 12,
     eyebrow: 'Bloque 2 · Ecosistema Google',
     title: 'Google Antigravity: el salto agéntico en ingeniería',
     subtitle: 'Un agente no solo sugiere líneas: lee tu arquitectura, planifica, ejecuta comandos, verifica en navegador e itera.',
@@ -303,7 +326,7 @@ export const SLIDES: KeynoteSlide[] = [
       {
         tag: 'Ejecución y verificación',
         title: 'Prueba lo que construye',
-        body: 'Corre compilación, tests unitarios y pruebas de extremo a extremo para confirmar que el sistema realmente funciona.',
+        body: 'Corre compilación, tests unitarios y pruebas de extremo a extremo para confirmar que realmente funciona.',
         accent: 'green',
       },
       {
@@ -314,69 +337,122 @@ export const SLIDES: KeynoteSlide[] = [
       },
     ],
   },
+
+  // BLOQUE 3 · SOFTWARE PROFESIONAL CON IA
   {
-    num: 11,
-    eyebrow: 'Bloque 3 · Software profesional con IA',
+    num: 13,
+    eyebrow: 'Bloque 3',
+    blockNumber: '03',
+    title: 'Software profesional con IA',
+    subtitle: 'Arquitectura, fundamentos reales y metodologías que separan un prototipo de un producto en producción.',
+    accent: 'green',
+    layout: 'block-divider',
+    visual: 'architecture',
+  },
+  {
+    num: 14,
+    eyebrow: 'Bloque 3 · Evidencia real de costo y tiempo',
+    title: 'Caso real: construir un ERP antes vs. hoy',
+    subtitle: 'Experiencia personal directa: el impacto real de combinar arquitectura sólida con desarrollo agéntico.',
+    accent: 'green',
+    layout: 'erp-benchmark',
+  },
+  {
+    num: 15,
+    eyebrow: 'Bloque 3 · Cambio definitivo en ingeniería',
     title: 'Si hoy no desarrollas con IA, ya quedaste obsoleto',
-    subtitle: 'Pero la IA solo logra software profesional cuando tú dominas las bases y sabes guiarla.',
+    subtitle: 'Pero la IA solo entrega software profesional cuando tú dominas las bases y sabes guiarla.',
     accent: 'red',
-    layout: 'paradox',
+    layout: 'obsolete',
     columns: [
       {
         tag: 'Realidad #1 · Velocidad',
         title: 'El desarrollo 100% manual no compite',
-        body: 'Los equipos modernos orquestan agentes para entregar en días lo que antes tomaba meses. Ignorar la IA te saca del mercado.',
+        body: 'Los equipos modernos orquestan agentes para entregar en semanas lo que antes tomaba meses. Ignorar la IA te saca del mercado.',
         accent: 'red',
+        icon: 'speed',
       },
       {
         tag: 'Realidad #2 · Ingeniería',
         title: 'Los fundamentos mandan más que nunca',
-        body: 'Arquitectura, bases de datos, backend, frontend/UX, ciberseguridad y testing son lo que distingue un producto profesional de un prototipo descartable.',
+        body: 'Arquitectura, bases de datos, backend, frontend/UX, ciberseguridad y testing distinguen un producto serio de un prototipo descartable.',
         accent: 'green',
+        icon: 'foundation',
       },
     ],
-    quote: 'La IA amplifica tu nivel: si tienes arquitectura y criterio, multiplica calidad. Si improvisas, multiplica deuda técnica.',
   },
   {
-    num: 12,
-    eyebrow: 'Bloque 3 · Metodologías estructuradas',
-    title: 'Spec-Driven Development — y estructura para cada disciplina',
-    subtitle: 'En 2026 ya no se improvisa con prompts sueltos: se trabaja con metodologías formales.',
+    num: 16,
+    eyebrow: 'Bloque 3 · El efecto multiplicador',
+    title: 'La IA amplifica tu nivel',
+    subtitle: 'La herramienta es la misma. El resultado depende del criterio de quien la dirige.',
+    accent: 'blue',
+    layout: 'versus-visual',
+    visual: 'versus',
+  },
+  {
+    num: 17,
+    eyebrow: 'Bloque 3 · Metodología en software',
+    title: 'Trabajar con IA bajo metodologías estructuradas',
+    subtitle: 'En 2026 ya no se improvisa con prompts sueltos: se dirige con marcos formales como Spec-Driven Development.',
     accent: 'green',
-    layout: 'methodologies',
+    layout: 'sdd-main',
+  },
+  {
+    num: 18,
+    eyebrow: 'Bloque 3 · Más allá del código',
+    title: 'Metodologías estructuradas en cada disciplina',
+    subtitle: 'El mismo principio —definir, simular y verificar— aplica a investigación, hardware y negocio.',
+    accent: 'blue',
+    layout: 'other-methods',
     columns: [
       {
         tag: 'Investigación y Ciencia',
         title: 'Deep Research + Verification Loops',
         body: 'Hipótesis clara → fuentes primarias en NotebookLM → validación formal o experimental → revisión crítica.',
         accent: 'blue',
+        icon: 'science',
       },
       {
         tag: 'Electrónica y Hardware',
         title: 'Design · Simulate · Validate',
         body: 'Requisitos y datasheets → cálculo, esquemático y firmware asistido → simulación → pruebas físicas en banco.',
         accent: 'yellow',
+        icon: 'chip',
       },
       {
         tag: 'Negocio y Startups',
         title: 'Discovery y Validación Rápida',
         body: 'Problema real del cliente → prototipo funcional en días → validación en mercado antes de invertir meses.',
         accent: 'red',
+        icon: 'rocket',
       },
     ],
   },
   {
-    num: 13,
+    num: 19,
     eyebrow: 'Rompiendo paradigmas',
-    title: 'La universidad te da la base. El ritmo actual te exige ir más allá.',
-    subtitle: 'Sin menospreciar el estudio universitario —que es fundamental—, hoy aprendes una tecnología y mañana ya evolucionó.',
+    title: 'La base universitaria te hace profesional. La IA potencia ese criterio.',
+    subtitle: 'No se trata de menospreciar la universidad —sus fundamentos son irremplazables—, sino de aceptar que en tecnología el avance es día a día.',
     accent: 'yellow',
     layout: 'manifesto',
-    quote: 'Si esperas a que una malla curricular se actualice para aprender lo que exige la industria, vas a llegar años tarde.',
+    quote: 'La universidad construye tu base profesional; la actualización constante y la IA multiplican hasta dónde puedes llegar. No esperes a que cambie la malla curricular.',
+  },
+
+  // BLOQUE 4 · COMUNIDADES Y CIERRE
+  {
+    num: 20,
+    eyebrow: 'Bloque 4',
+    blockNumber: '04',
+    title: '¿Dónde se aprende lo que pasa HOY?',
+    subtitle: 'Donde la tecnología llega primero, mucho antes de entrar a un libro o a una malla curricular.',
+    accent: 'red',
+    layout: 'block-divider-photo',
+    visual: 'ueb4',
   },
   {
-    num: 14,
-    eyebrow: 'Bloque 4 · ¿Dónde se aprende lo que pasa HOY?',
+    num: 21,
+    eyebrow: 'Bloque 4 · GDG Santa Cruz',
     title: 'El conocimiento de primicia nace en las comunidades',
     subtitle: 'Más de 10 años impulsando tecnología en Santa Cruz desde GDG (+5 años en lo personal en universidades).',
     accent: 'blue',
@@ -397,7 +473,7 @@ export const SLIDES: KeynoteSlide[] = [
     ],
   },
   {
-    num: 15,
+    num: 22,
     eyebrow: 'Historia real en esta universidad',
     title: 'Esto ya lo venimos construyendo aquí en la UEB',
     subtitle: 'Talleres en laboratorio, Build with AI, apoyo en robótica y hackatones, coordinación y capacitación docente.',
@@ -405,35 +481,38 @@ export const SLIDES: KeynoteSlide[] = [
     layout: 'ueb-gallery',
   },
   {
-    num: 16,
+    num: 23,
     eyebrow: 'Tu siguiente paso desde mañana',
     title: '3 hábitos para no quedarte atrás',
     subtitle: 'Todo hoy se aprende haciendo. Empieza antes de que alguien más lo aplique en tu área.',
     accent: 'blue',
-    layout: 'action',
+    layout: 'action-visual',
     columns: [
       {
         tag: '01 · Comunidad',
         title: 'Únete a GDG Santa Cruz',
         body: 'Asiste a charlas, hackatones y talleres donde llegan las primicias de la industria meses antes que a los libros.',
         accent: 'blue',
+        icon: 'gdg',
       },
       {
         tag: '02 · Fuentes primarias',
         title: 'Sigue a quienes construyen la industria',
         body: 'En X (Twitter) y blogs oficiales de Google DeepMind, Anthropic y OpenAI. Sigue changelogs e ingenieros reales, filtra el humo.',
         accent: 'red',
+        icon: 'sources',
       },
       {
         tag: '03 · Práctica real',
         title: 'Siéntate, abre la herramienta y hazlo',
         body: 'Toma tu tesis, tu proyecto de Expotech o tu trabajo diario y prueba hoy cómo la IA puede multiplicarlo.',
         accent: 'green',
+        icon: 'build',
       },
     ],
   },
   {
-    num: 17,
+    num: 24,
     eyebrow: 'Gracias UEB · Sigamos en contacto',
     title: 'Súmate a GDG Santa Cruz y llévate esta charla',
     subtitle: 'Escanea para unirte a la comunidad, acceder a esta presentación y explorar mis talleres anteriores.',

@@ -11,6 +11,14 @@ import {
 import speakerPhoto from '@/assets/persona/perfil2026.png';
 import gdgLogoLight from '@/assets/gdg/gdg-logo-light.svg?raw';
 import gdgLogoDark from '@/assets/gdg/gdg-logo-dark.svg?raw';
+import devbroBrand from '@/assets/marcas/devbro.webp';
+import drinksBrand from '@/assets/marcas/drinksonchain.webp';
+
+import visProductivity from '@/assets/visuals/productivity.jpg';
+import visAgentic from '@/assets/visuals/agentic.jpg';
+import visArchitecture from '@/assets/visuals/architecture.jpg';
+import visParadigm from '@/assets/visuals/paradigm.jpg';
+import visVersus from '@/assets/visuals/versus.jpg';
 
 import ueb1 from '@/assets/ueb/1.jpeg';
 import ueb2 from '@/assets/ueb/2.jpeg';
@@ -32,6 +40,15 @@ const PHOTO_MAP: Record<string, ImageMetadata> = {
   '8.jpeg': ueb8,
 };
 
+const VISUAL_MAP: Record<string, ImageMetadata> = {
+  productivity: visProductivity,
+  agentic: visAgentic,
+  architecture: visArchitecture,
+  paradigm: visParadigm,
+  versus: visVersus,
+  ueb4,
+};
+
 interface Props {
   slide: KeynoteSlide;
   index: number;
@@ -43,15 +60,7 @@ interface Props {
 
 const { slide, index, total, gdgQrSvg, talkQrSvg, shareUrl } = Astro.props;
 const isCover = slide.layout === 'cover';
-const isSplit2 =
-  slide.layout === 'audience' ||
-  slide.layout === 'productivity' ||
-  slide.layout === 'paradox';
-const isThreeCol =
-  slide.layout === 'danger' ||
-  slide.layout === 'examples' ||
-  slide.layout === 'frontier' ||
-  slide.layout === 'action';
+const visualAsset = slide.visual ? VISUAL_MAP[slide.visual] : undefined;
 ---
 
 <section
@@ -96,24 +105,40 @@ const isThreeCol =
           </button>
         </div>
       </div>
-    ) : slide.layout === 'parental' ? (
-      <div class="parental-cinema">
-        <div class="pa-plate" data-anim="stamp-slam" role="img" aria-label="Parental Advisory Explicit Content">
+    ) : slide.layout === 'parental-full' ? (
+      <div class="parental-fullscreen">
+        <div class="pa-plate pa-plate--giant" data-anim="stamp-slam" role="img" aria-label="Parental Advisory Explicit Content">
           <div class="pa-plate__top">PARENTAL</div>
           <div class="pa-plate__mid">ADVISORY</div>
           <div class="pa-plate__bot">EXPLICIT CONTENT</div>
         </div>
-
-        <div class="parental-copy">
+      </div>
+    ) : slide.layout === 'block-divider' && visualAsset ? (
+      <div class="divider-stage">
+        <div class="divider-copy">
+          <span class="divider-num" data-anim="fade-up">{slide.blockNumber}</span>
           <span class="k-kicker" data-anim="fade-up">
             <span class="k-kicker__dot" aria-hidden="true"></span>
             {slide.eyebrow}
           </span>
-          <h2 class="k-title k-title--hero" data-anim="title-reveal">{slide.title}</h2>
-          <p class="k-subtitle" data-step="1">{slide.subtitle}</p>
-          {slide.quote && (
-            <blockquote class="k-callout k-callout--red" data-step="2">{slide.quote}</blockquote>
-          )}
+          <h2 class="divider-title" data-anim="title-reveal">{slide.title}</h2>
+          <div class="spectrum-rule" data-anim="line-grow" aria-hidden="true"></div>
+          {slide.subtitle && <p class="divider-sub" data-anim="fade-up">{slide.subtitle}</p>}
+        </div>
+        <div class="divider-visual" data-anim="stagger-item">
+          <Image src={visualAsset} alt={slide.title} width={960} height={540} class="divider-visual__img" />
+        </div>
+      </div>
+    ) : slide.layout === 'block-divider-photo' ? (
+      <div class="photo-divider">
+        <div class="photo-divider__media" data-anim="fade-up">
+          <Image src={ueb4} alt="Comunidad tecnológica en la Universidad Evangélica Boliviana" width={1400} height={820} class="photo-divider__img" />
+          <div class="photo-divider__scrim" aria-hidden="true"></div>
+          <div class="photo-divider__content">
+            <span class="photo-divider__badge" data-anim="fade-up">BLOQUE {slide.blockNumber} · COMUNIDADES</span>
+            <h2 class="photo-divider__title" data-anim="title-reveal">{slide.title}</h2>
+            {slide.subtitle && <p class="photo-divider__sub" data-anim="fade-up">{slide.subtitle}</p>}
+          </div>
         </div>
       </div>
     ) : slide.layout === 'manifesto' ? (
@@ -143,8 +168,16 @@ const isThreeCol =
         {slide.layout === 'speaker' && (
           <div class="speaker-editorial">
             <div class="speaker-left" data-anim="fade-up">
-              <Image src={speakerPhoto} alt={SPEAKER.name} width={220} height={220} class="speaker-portrait" />
+              <Image src={speakerPhoto} alt={SPEAKER.name} width={210} height={210} class="speaker-portrait" />
               <p class="speaker-summary">{SPEAKER.summary}</p>
+              <div class="speaker-brands" aria-label="Empresas y comunidad">
+                <a href="https://www.devbro.xyz" target="_blank" rel="noopener noreferrer" class="brand-thumb">
+                  <Image src={devbroBrand} alt="DevBro Solutions" width={260} height={136} />
+                </a>
+                <a href="https://www.drinksonchain.com" target="_blank" rel="noopener noreferrer" class="brand-thumb">
+                  <Image src={drinksBrand} alt="Drinks on Chain" width={260} height={136} />
+                </a>
+              </div>
               <span class="k-mono">{SPEAKER.location} · brayankgr@gmail.com</span>
             </div>
 
@@ -155,10 +188,7 @@ const isThreeCol =
                   <div class="ledger-item" data-accent={row.accent} data-anim="stagger-item" data-order={rIdx}>
                     <div class="ledger-item__left">
                       {numericMatch ? (
-                        <strong
-                          data-count-to={numericMatch[1]}
-                          data-count-suffix={numericMatch[2]}
-                        >
+                        <strong data-count-to={numericMatch[1]} data-count-suffix={numericMatch[2]}>
                           {row.value}
                         </strong>
                       ) : (
@@ -174,6 +204,119 @@ const isThreeCol =
           </div>
         )}
 
+        {slide.layout === 'audience' && slide.columns && (
+          <div class="audience-visual-split">
+            <article class="aud-side" data-accent="blue" data-step="1">
+              <div class="aud-photo">
+                <Image src={ueb1} alt="Estudiantes de Ingeniería en Sistemas en laboratorio UEB" width={720} height={420} />
+              </div>
+              <span class="k-pill-tag">{slide.columns[0].tag}</span>
+              <h3>{slide.columns[0].title}</h3>
+              <p>{slide.columns[0].body}</p>
+            </article>
+
+            <article class="aud-side" data-accent="green" data-step="2">
+              <div class="aud-photo">
+                <Image src={ueb3} alt="Laboratorio de Electrónica y Robótica en la UEB" width={720} height={420} />
+              </div>
+              <span class="k-pill-tag">{slide.columns[1].tag}</span>
+              <h3>{slide.columns[1].title}</h3>
+              <p>{slide.columns[1].body}</p>
+            </article>
+          </div>
+        )}
+
+        {slide.layout === 'paradigm' && slide.columns && (
+          <div class="paradigm-layout">
+            <div class="paradigm-banner" data-anim="fade-up">
+              <Image src={visParadigm} alt="Transformación de carreras e industrias con IA" width={1100} height={340} class="paradigm-banner__img" />
+            </div>
+            <div class="editorial-3col">
+              {slide.columns.map((col, idx) => (
+                <article class="ed-col" data-accent={col.accent ?? slide.accent} data-step={idx + 1}>
+                  <span class="k-pill-tag">{col.tag}</span>
+                  <h3>{col.title}</h3>
+                  <p>{col.body}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {slide.layout === 'productivity-generic' && slide.columns && (
+          <div class="prod-layout">
+            <div class="editorial-3col">
+              {slide.columns.map((col, idx) => (
+                <article class="ed-col" data-accent={col.accent ?? slide.accent} data-step={idx + 1}>
+                  <div class="vec-icon" aria-hidden="true">
+                    {col.icon === 'auto' && (
+                      <svg viewBox="0 0 48 48"><circle cx="16" cy="24" r="9" /><path d="M25 24h14M34 19l5 5-5 5" /><path d="M16 11v4M16 33v4M3 24h4" /></svg>
+                    )}
+                    {col.icon === 'notebook' && (
+                      <svg viewBox="0 0 48 48"><rect x="10" y="7" width="28" height="34" rx="4" /><path d="M17 16h14M17 23h14M17 30h9" /><circle cx="34" cy="34" r="7" fill="var(--surface-canvas)" /><path d="M31.5 34l2 2 3.5-4" /></svg>
+                    )}
+                    {col.icon === 'brain' && (
+                      <svg viewBox="0 0 48 48"><path d="M24 8v32M10 24h28" /><circle cx="24" cy="24" r="14" /><circle cx="24" cy="24" r="5" /></svg>
+                    )}
+                  </div>
+                  <span class="k-pill-tag">{col.tag}</span>
+                  <h3>{col.title}</h3>
+                  <p>{col.body}</p>
+                </article>
+              ))}
+            </div>
+
+            <div class="tools-strip" data-step="4">
+              <span class="tools-strip__label">Herramientas con las que puedes hacerlo hoy:</span>
+              <div class="tools-logos">
+                <span class="tool-badge tool-badge--blue">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2Z" fill="currentColor" /></svg>
+                  Google Gemini
+                </span>
+                <span class="tool-badge tool-badge--green">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2" /><path d="M8 9h8M8 13h8M8 17h5" stroke="currentColor" stroke-width="2" /></svg>
+                  NotebookLM
+                </span>
+                <span class="tool-badge">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 6v12M6 12h12" stroke="currentColor" stroke-width="2" /></svg>
+                  Claude
+                </span>
+                <span class="tool-badge">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+                  ChatGPT
+                </span>
+                <span class="tool-badge tool-badge--red">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2" /><circle cx="18" cy="7" r="3" fill="none" stroke="currentColor" stroke-width="2" /><circle cx="18" cy="17" r="3" fill="none" stroke="currentColor" stroke-width="2" /><path d="M9 12h3l3-4M12 12l3 4" stroke="currentColor" stroke-width="2" /></svg>
+                  n8n (flujos técnicos)
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {slide.layout === 'examples' && slide.columns && (
+          <div class="editorial-3col">
+            {slide.columns.map((col, idx) => (
+              <article class="ed-col" data-accent={col.accent ?? slide.accent} data-step={idx + 1}>
+                <div class="vec-icon" aria-hidden="true">
+                  {col.icon === 'lab' && (
+                    <svg viewBox="0 0 48 48"><path d="M18 8h12M21 8v11l-9 17a3 3 0 0 0 2.6 4.5h18.8A3 3 0 0 0 36 36l-9-17V8" /><path d="M15 31h18" /></svg>
+                  )}
+                  {col.icon === 'biz' && (
+                    <svg viewBox="0 0 48 48"><path d="M8 38h32M12 32l8-9 7 6 10-13" /><path d="M31 16h6v6" /></svg>
+                  )}
+                  {col.icon === 'doc' && (
+                    <svg viewBox="0 0 48 48"><path d="M12 8h16l8 8v24H12z" /><path d="M28 8v8h8M17 24h14M17 31h10" /></svg>
+                  )}
+                </div>
+                <span class="k-pill-tag">{col.tag}</span>
+                <h3>{col.title}</h3>
+                <p>{col.body}</p>
+              </article>
+            ))}
+          </div>
+        )}
+
         {slide.layout === 'evolution' && slide.columns && (
           <div class="evolution-cinema" data-evo-slide>
             <div class="evolution-bar-bg" aria-hidden="true">
@@ -182,6 +325,17 @@ const isThreeCol =
             <div class="evolution-grid">
               {slide.columns.map((col, idx) => (
                 <article class="evo-col" data-accent={col.accent ?? slide.accent} data-step={idx + 1}>
+                  <div class="evo-schematic" aria-hidden="true">
+                    {col.icon === 'prompt' && (
+                      <svg viewBox="0 0 180 64"><rect x="6" y="16" width="54" height="32" rx="8" /><path d="M64 32h48M104 25l8 7-8 7" /><rect x="118" y="16" width="56" height="32" rx="8" /></svg>
+                    )}
+                    {col.icon === 'loop' && (
+                      <svg viewBox="0 0 180 64"><circle cx="90" cy="32" r="22" stroke-dasharray="6 4" /><path d="M112 24l6 8-10 2M68 40l-6-8 10-2" /><circle cx="90" cy="32" r="6" /></svg>
+                    )}
+                    {col.icon === 'orchestra' && (
+                      <svg viewBox="0 0 180 64"><rect x="10" y="20" width="38" height="24" rx="6" /><circle cx="90" cy="32" r="14" /><circle cx="152" cy="14" r="9" /><circle cx="152" cy="32" r="9" /><circle cx="152" cy="50" r="9" /><path d="M48 32h28M104 28l38-12M104 32h38M104 36l38 12" /></svg>
+                    )}
+                  </div>
                   <span class="evo-num">0{idx + 1}</span>
                   <span class="k-pill-tag">{col.tag}</span>
                   <h3>{col.title}</h3>
@@ -192,21 +346,61 @@ const isThreeCol =
           </div>
         )}
 
+        {slide.layout === 'frontier-press' && (
+          <div class="press-grid">
+            <article class="press-clip" data-accent="red" data-step="1">
+              <div class="press-clip__mast">
+                <span>SCIENCE & MATH WIRE</span>
+                <span>SEPT · NOV 2026</span>
+              </div>
+              <h3>Avances formalizados en Lean sobre Problemas del Milenio</h3>
+              <p>
+                Enjambres de agentes (OpenAI, sept. 2026) sobre <strong>Navier–Stokes</strong> y flujos asistidos con <strong>Claude + Lean/Mathlib</strong> (nov. 2026) sobre la <strong>Hipótesis de Riemann</strong> sacudieron la matemática mundial.
+              </p>
+              <span class="press-tag">Verificación formal · En revisión por pares</span>
+            </article>
+
+            <article class="press-clip" data-accent="green" data-step="2">
+              <div class="press-clip__mast">
+                <span>GOOGLE DEEPMIND · NATURE</span>
+                <span>BIOLOGÍA & ALGORITMOS</span>
+              </div>
+              <h3>AlphaFold 3 y AlphaEvolve aceleran años de laboratorio</h3>
+              <p>
+                Predicción de interacciones moleculares complejas en <strong>bioquímica y biología</strong>, junto con descubrimiento autónomo de algoritmos y nuevos materiales.
+              </p>
+              <span class="press-tag">Ciencia dura · Descubrimiento asistido</span>
+            </article>
+
+            <article class="press-clip" data-accent="blue" data-step="3">
+              <div class="press-clip__mast">
+                <span>HARDWARE & ENGINEERING</span>
+                <span>SILICIO Y FÍSICA</span>
+              </div>
+              <h3>AlphaChip y diseño físico de hardware y nanotecnología</h3>
+              <p>
+                Modelos especializados optimizando planos de chips, circuitos/PCB y simulaciones físicas complejas: la frontera ya no compite solo por «escribir CRUDs».
+              </p>
+              <span class="press-tag">Hardware · Física · Nanotecnología</span>
+            </article>
+          </div>
+        )}
+
         {slide.layout === 'antigravity' && slide.columns && (
           <div class="ag-cinema">
             <div class="ag-pipeline" data-anim="fade-up">
-              <div class="ag-node" data-ag-node>
+              <div class="ag-node">
                 <small>01 · Dirección humana</small>
                 <strong>Spec + Contexto</strong>
               </div>
               <div class="ag-beam" aria-hidden="true"><span class="ag-pulse"></span></div>
-              <div class="ag-node ag-node--core" data-ag-node>
+              <div class="ag-node ag-node--core">
                 <small>02 · Entorno agéntico</small>
                 <strong>Google Antigravity</strong>
                 <em>Planifica · Edita · Ejecuta · Verifica</em>
               </div>
               <div class="ag-beam" aria-hidden="true"><span class="ag-pulse"></span></div>
-              <div class="ag-node" data-ag-node>
+              <div class="ag-node">
                 <small>03 · Resultado real</small>
                 <strong>Software Verificado</strong>
               </div>
@@ -224,32 +418,147 @@ const isThreeCol =
           </div>
         )}
 
-        {slide.layout === 'methodologies' && slide.columns && (
-          <div class="methodologies-cinema">
-            <div class="sdd-flow" data-anim="fade-up">
-              <span class="k-pill-tag">Software · Spec-Driven Development</span>
-              <div class="sdd-steps">
-                <span class="sdd-chip" data-sdd-chip><strong>01</strong> Spec funcional</span>
-                <em aria-hidden="true">→</em>
-                <span class="sdd-chip" data-sdd-chip><strong>02</strong> Arquitectura y BD</span>
-                <em aria-hidden="true">→</em>
-                <span class="sdd-chip" data-sdd-chip><strong>03</strong> AGENTS.md y Tests</span>
-                <em aria-hidden="true">→</em>
-                <span class="sdd-chip" data-sdd-chip><strong>04</strong> Hitos</span>
-                <em aria-hidden="true">→</em>
-                <span class="sdd-chip" data-sdd-chip><strong>05</strong> Ejecución agéntica</span>
+        {slide.layout === 'erp-benchmark' && (
+          <div class="erp-stage">
+            <div class="erp-bars">
+              <div class="erp-row" data-step="1">
+                <div class="erp-row__head">
+                  <span class="k-pill-tag" data-accent="red">Antes · Desarrollo tradicional</span>
+                  <strong>5 profesionales · 7.5 meses</strong>
+                </div>
+                <div class="erp-track">
+                  <div class="erp-fill erp-fill--old" data-bar-pct="100">
+                    <span>37.5 meses-persona</span>
+                  </div>
+                </div>
+                <p>ERP empresarial construido de forma clásica: ciclos largos, alto costo operativo y coordinación pesada.</p>
+              </div>
+
+              <div class="erp-row" data-step="2">
+                <div class="erp-row__head">
+                  <span class="k-pill-tag" data-accent="green">Este año · Arquitectura + IA agéntica</span>
+                  <strong>1 arquitecto + agentes · 3 semanas</strong>
+                </div>
+                <div class="erp-track">
+                  <div class="erp-fill erp-fill--new" data-bar-pct="11">
+                    <span>3 semanas</span>
+                  </div>
+                </div>
+                <p>ERP completo para startup (finanzas, inventario y POS) construido con especificaciones claras, tests y CI/CD.</p>
               </div>
             </div>
 
-            <div class="editorial-3col">
-              {slide.columns.map((col, idx) => (
-                <article class="ed-col" data-accent={col.accent ?? slide.accent} data-step={idx + 1}>
-                  <span class="k-pill-tag">{col.tag}</span>
-                  <h3>{col.title}</h3>
-                  <p>{col.body}</p>
-                </article>
-              ))}
+            <aside class="erp-side" data-step="3">
+              <div class="erp-big-stat">
+                <strong>~10×</strong>
+                <span>más rápido y fracción del costo</span>
+              </div>
+              <Image src={devbroBrand} alt="DevBro Solutions — Tu idea funcionando en tres semanas" width={420} height={220} class="erp-brand-img" />
+            </aside>
+          </div>
+        )}
+
+        {slide.layout === 'obsolete' && slide.columns && (
+          <div class="editorial-2col">
+            {slide.columns.map((col, idx) => (
+              <article class="ed-split ed-split--visual" data-accent={col.accent ?? slide.accent} data-step={idx + 1}>
+                <span class="k-pill-tag">{col.tag}</span>
+                <h3>{col.title}</h3>
+                <p>{col.body}</p>
+                <div class="ed-mini-diagram" aria-hidden="true">
+                  {col.icon === 'speed' ? (
+                    <svg viewBox="0 0 320 96">
+                      <line x1="20" y1="76" x2="300" y2="76" stroke="var(--border-strong)" stroke-width="2" />
+                      <path d="M24 72 L120 66 L220 58 L296 52" fill="none" stroke="var(--ink-muted)" stroke-width="3" stroke-dasharray="6 4" />
+                      <path d="M24 72 C100 68, 170 42, 296 14" fill="none" stroke="var(--g-red-vivid)" stroke-width="4" />
+                      <circle cx="296" cy="14" r="6" fill="var(--g-red-vivid)" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 320 96">
+                      <rect x="20" y="64" width="280" height="20" rx="5" fill="var(--g-blue-soft)" stroke="var(--g-blue-vivid)" stroke-width="2" />
+                      <rect x="44" y="38" width="232" height="20" rx="5" fill="var(--g-green-soft)" stroke="var(--g-green-vivid)" stroke-width="2" />
+                      <rect x="74" y="12" width="172" height="20" rx="5" fill="var(--g-yellow-soft)" stroke="var(--g-yellow-vivid)" stroke-width="2" />
+                    </svg>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+
+        {slide.layout === 'versus-visual' && (
+          <div class="versus-stage">
+            <div class="versus-col versus-col--good" data-step="1">
+              <span class="k-pill-tag" data-accent="green">Arquitectura + Criterio</span>
+              <h3>Multiplica calidad</h3>
+              <p>Código modular, pruebas en verde, seguridad desde el diseño y entrega sostenible.</p>
             </div>
+
+            <div class="versus-art" data-anim="fade-up">
+              <Image src={visVersus} alt="Orden y calidad versus caos y deuda técnica" width={920} height={520} class="versus-art__img" />
+              <span class="versus-badge" aria-hidden="true">VS</span>
+            </div>
+
+            <div class="versus-col versus-col--bad" data-step="2">
+              <span class="k-pill-tag" data-accent="red">Improvisación sin bases</span>
+              <h3>Multiplica deuda técnica</h3>
+              <p>Parches frágiles, fallos encadenados y sistemas imposibles de mantener.</p>
+            </div>
+          </div>
+        )}
+
+        {slide.layout === 'sdd-main' && (
+          <div class="sdd-hero-diagram">
+            <div class="sdd-big-grid">
+              <div class="sdd-big-step" data-accent="blue" data-step="1">
+                <span class="sdd-big-num">01</span>
+                <h3>Spec funcional</h3>
+                <p>Negocio, actores, flujos, reglas y criterios de aceptación.</p>
+              </div>
+              <div class="sdd-big-step" data-accent="green" data-step="2">
+                <span class="sdd-big-num">02</span>
+                <h3>Arquitectura y BD</h3>
+                <p>Modelo de datos, backend, APIs, seguridad y decisiones (ADR).</p>
+              </div>
+              <div class="sdd-big-step" data-accent="yellow" data-step="3">
+                <span class="sdd-big-num">03</span>
+                <h3>AGENTS.md y Tests</h3>
+                <p>Contrato explícito para los agentes y pruebas unitarias + E2E.</p>
+              </div>
+              <div class="sdd-big-step" data-accent="red" data-step="4">
+                <span class="sdd-big-num">04</span>
+                <h3>Roadmap por hitos</h3>
+                <p>Entregas verticales verificables paso a paso sin caos.</p>
+              </div>
+              <div class="sdd-big-step" data-accent="blue" data-step="5">
+                <span class="sdd-big-num">05</span>
+                <h3>Ejecución agéntica</h3>
+                <p>Agentes construyendo, probando y desplegando con control.</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {slide.layout === 'other-methods' && slide.columns && (
+          <div class="editorial-3col">
+            {slide.columns.map((col, idx) => (
+              <article class="ed-col" data-accent={col.accent ?? slide.accent} data-step={idx + 1}>
+                <div class="vec-icon" aria-hidden="true">
+                  {col.icon === 'science' && (
+                    <svg viewBox="0 0 48 48"><circle cx="20" cy="20" r="11" /><path d="M28 28l11 11M15 20h10M20 15v10" /></svg>
+                  )}
+                  {col.icon === 'chip' && (
+                    <svg viewBox="0 0 48 48"><rect x="14" y="14" width="20" height="20" rx="3" /><path d="M19 6v8M29 6v8M19 34v8M29 34v8M6 19h8M6 29h8M34 19h8M34 29h8" /></svg>
+                  )}
+                  {col.icon === 'rocket' && (
+                    <svg viewBox="0 0 48 48"><path d="M28 8c8 0 12 4 12 12-4 7-11 14-18 18l-8-8c4-7 11-14 18-22Z" /><circle cx="29" cy="19" r="3" /><path d="M14 30l-6 10 10-6" /></svg>
+                  )}
+                </div>
+                <span class="k-pill-tag">{col.tag}</span>
+                <h3>{col.title}</h3>
+                <p>{col.body}</p>
+              </article>
+            ))}
           </div>
         )}
 
@@ -275,30 +584,6 @@ const isThreeCol =
                 </article>
               ))}
             </div>
-          </div>
-        )}
-
-        {isSplit2 && slide.columns && (
-          <div class="editorial-2col">
-            {slide.columns.map((col, idx) => (
-              <article class="ed-split" data-accent={col.accent ?? slide.accent} data-step={idx + 1}>
-                <span class="k-pill-tag">{col.tag}</span>
-                <h3>{col.title}</h3>
-                <p>{col.body}</p>
-              </article>
-            ))}
-          </div>
-        )}
-
-        {isThreeCol && slide.columns && (
-          <div class="editorial-3col">
-            {slide.columns.map((col, idx) => (
-              <article class="ed-col" data-accent={col.accent ?? slide.accent} data-step={idx + 1}>
-                <span class="k-pill-tag">{col.tag}</span>
-                <h3>{col.title}</h3>
-                <p>{col.body}</p>
-              </article>
-            ))}
           </div>
         )}
 
@@ -346,6 +631,39 @@ const isThreeCol =
                 </li>
               ))}
             </ol>
+          </div>
+        )}
+
+        {slide.layout === 'action-visual' && slide.columns && (
+          <div class="editorial-3col">
+            {slide.columns.map((col, idx) => (
+              <article class="ed-col" data-accent={col.accent ?? slide.accent} data-step={idx + 1}>
+                <div class="action-visual-box">
+                  {col.icon === 'gdg' && (
+                    <span class="gdg-wordmark gdg-wordmark--sm">
+                      <span class="gdg-wordmark__light" set:html={gdgLogoLight} />
+                      <span class="gdg-wordmark__dark" set:html={gdgLogoDark} />
+                    </span>
+                  )}
+                  {col.icon === 'sources' && (
+                    <div class="source-pills">
+                      <span class="src-chip">𝕏</span>
+                      <span class="src-chip">DeepMind</span>
+                      <span class="src-chip">Anthropic</span>
+                      <span class="src-chip">OpenAI</span>
+                    </div>
+                  )}
+                  {col.icon === 'build' && (
+                    <div class="vec-icon" aria-hidden="true">
+                      <svg viewBox="0 0 48 48"><path d="M12 34L22 14l8 12 6-8 6 16H12Z" /><circle cx="34" cy="12" r="4" /></svg>
+                    </div>
+                  )}
+                </div>
+                <span class="k-pill-tag">{col.tag}</span>
+                <h3>{col.title}</h3>
+                <p>{col.body}</p>
+              </article>
+            ))}
           </div>
         )}
 
@@ -400,14 +718,8 @@ const isThreeCol =
           </div>
         )}
 
-        {slide.quote && (
-          <blockquote class="k-callout" data-step={slide.columns ? slide.columns.length + 1 : 1}>
-            {slide.quote}
-          </blockquote>
-        )}
-
         {slide.footnote && (
-          <p class="k-footnote" data-step={slide.columns ? slide.columns.length + 1 : 1}>
+          <p class="k-footnote" data-step={slide.layout === 'frontier-press' ? 4 : slide.columns ? slide.columns.length + 1 : 1}>
             {slide.footnote}
           </p>
         )}

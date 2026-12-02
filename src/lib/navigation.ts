@@ -9,9 +9,9 @@ export interface PhaseInfo {
 
 export const PHASES: PhaseInfo[] = [
   { id: 1, label: 'Productividad', accent: 'blue', startSlideIndex: 5 },
-  { id: 2, label: 'Era Agéntica', accent: 'yellow', startSlideIndex: 7 },
-  { id: 3, label: 'Software & SDD', accent: 'green', startSlideIndex: 10 },
-  { id: 4, label: 'Comunidad UEB', accent: 'red', startSlideIndex: 13 },
+  { id: 2, label: 'Era Agéntica', accent: 'yellow', startSlideIndex: 8 },
+  { id: 3, label: 'Software & SDD', accent: 'green', startSlideIndex: 12 },
+  { id: 4, label: 'Comunidad UEB', accent: 'red', startSlideIndex: 19 },
 ];
 
 export type ClickerAction =
@@ -27,9 +27,6 @@ export type ClickerAction =
   | 'help'
   | null;
 
-/**
- * Mapea teclas de teclado y punteros/clickers de presentación.
- */
 export function mapKeyToAction(key: string): ClickerAction {
   switch (key) {
     case 'ArrowRight':

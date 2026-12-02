@@ -645,6 +645,600 @@ body[data-mode='presentacion'] .k-slide [data-step]:not([data-revealed='true']) 
 .ledger-item p { margin: 0; font-size: clamp(0.95rem, 1.2vw, 1.14rem); color: var(--ink-secondary); }
 
 /* =========================================================
+   02 · SPEAKER EDITORIAL + LOGOS DEVRO / DRINKS ON CHAIN
+   ========================================================= */
+.speaker-brands {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.brand-thumb {
+  display: block;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-soft);
+  aspect-ratio: 16 / 8.5;
+  transition: transform 0.16s ease;
+}
+
+.brand-thumb:hover {
+  transform: translateY(-2px);
+}
+
+.brand-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* =========================================================
+   03 · PARENTAL ADVISORY FULL-SCREEN PURO (SIN TEXTO EXTRA)
+   ========================================================= */
+.parental-fullscreen {
+  display: grid;
+  place-items: center;
+  min-height: 62vh;
+}
+
+.pa-plate--giant {
+  width: min(860px, 86vw);
+  background: #08080a;
+  color: #ffffff;
+  border: clamp(8px, 1vw, 14px) solid #08080a;
+  outline: clamp(4px, 0.55vw, 8px) solid #ffffff;
+  box-shadow: 0 0 0 clamp(10px, 1.2vw, 18px) #08080a, var(--shadow-strong);
+  text-align: center;
+  transform: rotate(-2deg);
+  user-select: none;
+}
+
+.pa-plate--giant .pa-plate__top {
+  font-size: clamp(2.4rem, 6.2vw, 5.6rem);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  padding: clamp(16px, 2.4vh, 30px) 24px clamp(10px, 1.5vh, 18px);
+}
+
+.pa-plate--giant .pa-plate__mid {
+  font-size: clamp(3.4rem, 9.2vw, 8.2rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: clamp(14px, 2.2vh, 26px) 24px;
+  background: #ffffff;
+  color: #08080a;
+  line-height: 0.96;
+}
+
+.pa-plate--giant .pa-plate__bot {
+  font-size: clamp(2rem, 4.8vw, 4.3rem);
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  padding: clamp(14px, 2vh, 24px) 24px clamp(18px, 2.5vh, 30px);
+}
+
+/* =========================================================
+   SEPARADORES DE BLOQUE (CON ARTE EDITORIAL Y FOTO 4.JPEG)
+   ========================================================= */
+.divider-stage {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: clamp(24px, 4.5vw, 64px);
+  align-items: center;
+}
+
+.divider-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.divider-num {
+  font-family: var(--font-mono);
+  font-size: clamp(3.4rem, 7vw, 6.4rem);
+  font-weight: 700;
+  line-height: 0.9;
+  color: var(--accent-vivid);
+  opacity: 0.85;
+}
+
+.divider-title {
+  margin: 0;
+  font-size: clamp(2.2rem, 4.4vw, 4.2rem);
+  line-height: 1.04;
+  letter-spacing: -0.032em;
+}
+
+.divider-sub {
+  margin: 0;
+  font-size: clamp(1.08rem, 1.6vw, 1.45rem);
+  color: var(--ink-secondary);
+  line-height: 1.42;
+}
+
+.divider-visual {
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-strong);
+  background: #f8f9fa;
+}
+
+.divider-visual__img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.photo-divider__media {
+  position: relative;
+  border-radius: 26px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  max-height: 74vh;
+  width: 100%;
+  box-shadow: var(--shadow-strong);
+}
+
+.photo-divider__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-divider__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.78) 100%);
+}
+
+.photo-divider__content {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: clamp(24px, 4vw, 52px);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.photo-divider__badge {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--g-red-vivid);
+  color: #ffffff;
+}
+
+.photo-divider__title {
+  margin: 0;
+  font-size: clamp(2.1rem, 4.4vw, 4.1rem);
+  line-height: 1.05;
+  letter-spacing: -0.028em;
+}
+
+.photo-divider__sub {
+  margin: 0;
+  font-size: clamp(1rem, 1.45vw, 1.35rem);
+  max-width: 60ch;
+  opacity: 0.92;
+}
+
+/* =========================================================
+   AUDIENCE 2 FOTOS, PARADIGM WAVE, ICONOS VECTORIALES, TOOLS
+   ========================================================= */
+.audience-visual-split {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(22px, 3.5vw, 48px);
+}
+
+.aud-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.aud-photo {
+  border-radius: 18px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border: 2px solid var(--accent-vivid);
+  box-shadow: var(--shadow-soft);
+}
+
+.aud-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.aud-side h3 { margin: 0; font-size: clamp(1.25rem, 1.8vw, 1.7rem); }
+.aud-side p { margin: 0; font-size: clamp(0.96rem, 1.2vw, 1.15rem); color: var(--ink-secondary); line-height: 1.48; }
+
+.paradigm-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.paradigm-banner {
+  border-radius: 18px;
+  overflow: hidden;
+  max-height: 22vh;
+  border: 1px solid var(--border-hairline);
+  background: #f8f9fa;
+}
+
+.paradigm-banner__img {
+  width: 100%;
+  height: 100%;
+  max-height: 22vh;
+  object-fit: cover;
+  display: block;
+}
+
+.vec-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-vivid);
+  display: grid;
+  place-items: center;
+}
+
+.vec-icon svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.prod-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.tools-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 20px;
+  border-radius: 14px;
+  background: var(--surface-panel);
+  border: 1px solid var(--border-hairline);
+}
+
+.tools-strip__label {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.tools-logos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tool-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hairline);
+  background: var(--surface-canvas);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.tool-badge svg { width: 16px; height: 16px; }
+.tool-badge--blue { color: var(--g-blue); border-color: var(--g-blue); }
+.tool-badge--green { color: var(--g-green); border-color: var(--g-green); }
+.tool-badge--red { color: var(--g-red); border-color: var(--g-red); }
+
+/* Esquemas SVG en evolución */
+.evo-schematic {
+  height: 64px;
+  margin-bottom: 6px;
+}
+
+.evo-schematic svg {
+  height: 100%;
+  width: auto;
+  fill: var(--accent-soft);
+  stroke: var(--accent-vivid);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Recortes de prensa científica 2026 */
+.press-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(16px, 2.4vw, 30px);
+}
+
+.press-clip {
+  background: var(--surface-panel);
+  border: 1px solid var(--border-hairline);
+  border-top: 5px solid var(--accent-vivid);
+  border-radius: 4px 4px 16px 16px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-soft);
+}
+
+.press-clip__mast {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.press-clip h3 {
+  margin: 0;
+  font-size: clamp(1.15rem, 1.55vw, 1.45rem);
+  line-height: 1.2;
+}
+
+.press-clip p {
+  margin: 0;
+  font-size: clamp(0.92rem, 1.1vw, 1.06rem);
+  line-height: 1.48;
+  color: var(--ink-secondary);
+}
+
+.press-tag {
+  margin-top: auto;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+/* ERP Costo/Tiempo Benchmark */
+.erp-stage {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+}
+
+.erp-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.erp-row__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.erp-row__head strong {
+  font-size: clamp(1.1rem, 1.55vw, 1.45rem);
+}
+
+.erp-track {
+  height: 44px;
+  border-radius: 12px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-hairline);
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.erp-fill {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.erp-fill--old {
+  width: 100%;
+  background: linear-gradient(90deg, #d93025, #ea4335);
+}
+
+.erp-fill--new {
+  width: 18%;
+  min-width: 132px;
+  background: linear-gradient(90deg, #188038, #34a853);
+}
+
+.erp-row p {
+  margin: 0;
+  font-size: clamp(0.92rem, 1.15vw, 1.06rem);
+  color: var(--ink-secondary);
+}
+
+.erp-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-left: 24px;
+  border-left: 4px solid var(--g-green-vivid);
+}
+
+.erp-big-stat strong {
+  display: block;
+  font-size: clamp(3.4rem, 6vw, 5.4rem);
+  line-height: 0.95;
+  color: var(--g-green-vivid);
+}
+
+.erp-big-stat span {
+  display: block;
+  margin-top: 6px;
+  font-size: clamp(1rem, 1.3vw, 1.24rem);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.erp-brand-img {
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-soft);
+}
+
+.ed-mini-diagram {
+  margin-top: 12px;
+  padding-top: 10px;
+}
+
+.ed-mini-diagram svg {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  display: block;
+}
+
+/* Versus full-screen */
+.versus-stage {
+  display: grid;
+  grid-template-columns: 0.8fr 1.5fr 0.8fr;
+  gap: clamp(16px, 2.5vw, 32px);
+  align-items: center;
+}
+
+.versus-art {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-strong);
+  background: #ffffff;
+}
+
+.versus-art__img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.versus-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: #1f1f1f;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1.25rem;
+  display: grid;
+  place-items: center;
+  border: 4px solid #ffffff;
+  box-shadow: var(--shadow-strong);
+}
+
+.versus-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.versus-col h3 { margin: 0; font-size: clamp(1.35rem, 2vw, 1.9rem); }
+.versus-col p { margin: 0; font-size: clamp(0.95rem, 1.15vw, 1.12rem); color: var(--ink-secondary); line-height: 1.48; }
+
+/* SDD Diagrama gigante */
+.sdd-big-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+}
+
+.sdd-big-step {
+  padding: 20px 18px;
+  border-top: 5px solid var(--accent-vivid);
+  background: var(--surface-panel);
+  border-left: 1px solid var(--border-hairline);
+  border-right: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--border-hairline);
+  border-radius: 4px 4px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sdd-big-num {
+  font-family: var(--font-mono);
+  font-size: clamp(1.8rem, 2.8vw, 2.6rem);
+  font-weight: 700;
+  color: var(--accent-vivid);
+  line-height: 1;
+}
+
+.sdd-big-step h3 { margin: 0; font-size: clamp(1.06rem, 1.35vw, 1.28rem); }
+.sdd-big-step p { margin: 0; font-size: clamp(0.88rem, 1.05vw, 1rem); color: var(--ink-secondary); line-height: 1.45; }
+
+/* Action visual logos */
+.action-visual-box {
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+}
+
+.gdg-wordmark--sm svg {
+  height: 26px;
+  width: auto;
+}
+
+.source-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.src-chip {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: var(--surface-panel);
+  border: 1px solid var(--border-strong);
+}
+
+/* =========================================================
    03 · PARENTAL ADVISORY EXPLICIT CONTENT (CINEMÁTICO)
    ========================================================= */
 .parental-cinema {
@@ -1298,6 +1892,12 @@ body[data-mode='plano'] .ueb-tour__frame {
   .speaker-editorial,
   .ledger-item,
   .parental-cinema,
+  .divider-stage,
+  .audience-visual-split,
+  .press-grid,
+  .erp-stage,
+  .versus-stage,
+  .sdd-big-grid,
   .editorial-2col,
   .editorial-3col,
   .evolution-grid,

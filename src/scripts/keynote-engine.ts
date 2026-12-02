@@ -303,6 +303,15 @@ function initKeynote() {
       { y: 42, scale: 0.96, opacity: 0 },
       { y: 0, scale: 1, opacity: 1, duration: 0.56, ease: 'power3.out', clearProps: 'transform' },
     );
+
+    const bar = el.querySelector<HTMLElement>('[data-bar-pct]');
+    if (bar) {
+      gsap.fromTo(
+        bar,
+        { scaleX: 0, transformOrigin: 'left center' },
+        { scaleX: 1, duration: 0.9, ease: 'expo.out', clearProps: 'transform' },
+      );
+    }
   }
 
   function prepareSlide(index: number, direction: -1 | 0 | 1, revealAllSteps = false) {

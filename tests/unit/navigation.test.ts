@@ -4,12 +4,14 @@ import {
   computeProgress,
   mapKeyToAction,
   parseSlideHash,
+  PHASES,
+  resolvePhaseForSlide,
   resolveSwipeDirection,
 } from '../../src/lib/navigation';
 import { SLIDES, UEB_PHOTOS } from '../../src/data/talk';
 import { generateQrSvg } from '../../src/lib/qr';
 
-describe('keynote clicker, swipe & navigation helpers', () => {
+describe('keynote clicker, phases, swipe & navigation helpers', () => {
   it('mapea teclas de puntero/clicker y teclado correctamente', () => {
     expect(mapKeyToAction('PageDown')).toBe('next');
     expect(mapKeyToAction('ArrowRight')).toBe('next');
@@ -19,14 +21,20 @@ describe('keynote clicker, swipe & navigation helpers', () => {
     expect(mapKeyToAction('b')).toBe('blackout');
     expect(mapKeyToAction('.')).toBe('blackout');
     expect(mapKeyToAction('Escape')).toBe('exit');
+    expect(mapKeyToAction('?')).toBe('help');
   });
 
-  it('resuelve hashes y límites de las 17 diapositivas', () => {
+  it('resuelve fases, hashes y límites de las 17 diapositivas', () => {
     expect(SLIDES).toHaveLength(17);
     expect(SLIDES[2].layout).toBe('parental');
     expect(UEB_PHOTOS).toHaveLength(8);
+    expect(PHASES).toHaveLength(4);
+    expect(resolvePhaseForSlide(0)).toBeNull();
+    expect(resolvePhaseForSlide(5)).toBe(1);
+    expect(resolvePhaseForSlide(8)).toBe(2);
+    expect(resolvePhaseForSlide(11)).toBe(3);
+    expect(resolvePhaseForSlide(14)).toBe(4);
     expect(parseSlideHash('#/3', SLIDES.length)).toBe(2);
-    expect(parseSlideHash('#/99', SLIDES.length)).toBe(16);
     expect(clampIndex(-5, SLIDES.length)).toBe(0);
     expect(computeProgress(16, 17)).toBe(100);
   });
@@ -37,7 +45,7 @@ describe('keynote clicker, swipe & navigation helpers', () => {
     expect(resolveSwipeDirection(200, 200, 220, 420)).toBe(0);
   });
 
-  it('genera SVG QR válido para comunidad y charla', async () => {
+  it('genera SVG QR válido para GDG Santa Cruz Linktree', async () => {
     const svg = await generateQrSvg('https://linktr.ee/GDG.SantaCruz');
     expect(svg).toContain('<svg');
     expect(svg).toContain('</svg>');

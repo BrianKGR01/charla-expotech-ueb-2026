@@ -1,9 +1,34 @@
 export type AccentColor = 'blue' | 'red' | 'yellow' | 'green';
 
-export type ClickerAction = 'next' | 'prev' | 'first' | 'last' | 'blackout' | 'exit' | 'fullscreen' | 'overview' | 'theme' | null;
+export interface PhaseInfo {
+  id: number;
+  label: string;
+  accent: AccentColor;
+  startSlideIndex: number; // 0-based
+}
+
+export const PHASES: PhaseInfo[] = [
+  { id: 1, label: 'Productividad', accent: 'blue', startSlideIndex: 5 },
+  { id: 2, label: 'Era Agéntica', accent: 'yellow', startSlideIndex: 7 },
+  { id: 3, label: 'Software & SDD', accent: 'green', startSlideIndex: 10 },
+  { id: 4, label: 'Comunidad UEB', accent: 'red', startSlideIndex: 13 },
+];
+
+export type ClickerAction =
+  | 'next'
+  | 'prev'
+  | 'first'
+  | 'last'
+  | 'blackout'
+  | 'exit'
+  | 'fullscreen'
+  | 'overview'
+  | 'theme'
+  | 'help'
+  | null;
 
 /**
- * Mapea teclas de teclado y punteros/clickers de presentación (Logitech, Kensington, etc.).
+ * Mapea teclas de teclado y punteros/clickers de presentación.
  */
 export function mapKeyToAction(key: string): ClickerAction {
   switch (key) {
@@ -37,14 +62,21 @@ export function mapKeyToAction(key: string): ClickerAction {
     case 't':
     case 'T':
       return 'theme';
+    case '?':
+      return 'help';
     default:
       return null;
   }
 }
 
-/**
- * Resuelve índice 0-based a partir de hash `#/3` o `#slide-3`.
- */
+export function resolvePhaseForSlide(slideIndex: number): number | null {
+  let active: number | null = null;
+  for (const p of PHASES) {
+    if (slideIndex >= p.startSlideIndex) active = p.id;
+  }
+  return active;
+}
+
 export function parseSlideHash(hash: string, totalSlides: number): number {
   if (totalSlides <= 0) return 0;
   const match = hash.match(/(\d+)/);
@@ -59,10 +91,6 @@ export function clampIndex(index: number, totalSlides: number): number {
   return Math.max(0, Math.min(totalSlides - 1, index));
 }
 
-/**
- * Determina dirección de navegación por gesto swipe horizontal en móvil.
- * Retorna +1 (siguiente), -1 (anterior) o 0 (no supera umbral).
- */
 export function resolveSwipeDirection(
   startX: number,
   startY: number,

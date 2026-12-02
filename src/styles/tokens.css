@@ -1,40 +1,48 @@
+/*
+ * Tokens de diseño · GDG Santa Cruz Keynote (inspirado en taller-ttw-kevin-gomez)
+ * Polaridad clara luminosa (#ffffff) y polaridad oscura profunda (#000000).
+ */
+
 :root {
   --g-blue: #1a73e8;
   --g-blue-vivid: #4285f4;
-  --g-blue-soft: #e8f0fe;
+  --g-blue-soft: rgba(26, 115, 232, 0.09);
   --g-blue-ink: #174ea6;
 
   --g-red: #d93025;
   --g-red-vivid: #ea4335;
-  --g-red-soft: #fce8e6;
+  --g-red-soft: rgba(217, 48, 37, 0.09);
   --g-red-ink: #a50e0e;
 
-  --g-yellow: #e37400;
+  --g-yellow: #b06000;
   --g-yellow-vivid: #f9ab00;
-  --g-yellow-soft: #fef7e0;
+  --g-yellow-soft: rgba(249, 171, 0, 0.13);
   --g-yellow-ink: #8a4b00;
 
   --g-green: #188038;
   --g-green-vivid: #34a853;
-  --g-green-soft: #e6f4ea;
+  --g-green-soft: rgba(24, 128, 56, 0.1);
   --g-green-ink: #0d652d;
 
-  --surface-canvas: #f8fafd;
-  --surface-panel: #ffffff;
+  --g-spectrum: linear-gradient(90deg, #4285f4 0%, #34a853 34%, #f9ab00 68%, #ea4335 100%);
+
+  --surface-canvas: #ffffff;
+  --surface-panel: #f8f9fa;
   --surface-subtle: #f1f3f4;
-  --surface-code: #161922;
+  --surface-veil: rgba(255, 255, 255, 0.78);
 
-  --ink-primary: #1a1c1e;
-  --ink-secondary: #444746;
+  --ink-primary: #202124;
+  --ink-secondary: #3c4043;
   --ink-muted: #5f6368;
-  --ink-code: #e8eaed;
 
-  --border-hairline: #dadce0;
-  --border-strong: #bdc1c6;
-  --dot-grid: rgba(26, 115, 232, 0.11);
+  --border-hairline: #e3e6e8;
+  --border-strong: #9aa0a6;
 
-  --shadow-soft: 0 6px 24px rgba(26, 28, 30, 0.08);
-  --shadow-strong: 0 22px 48px rgba(26, 28, 30, 0.16);
+  --mesh-opacity: 0.24;
+  --net-opacity: 0.42;
+
+  --shadow-soft: 0 8px 28px rgba(32, 33, 36, 0.08);
+  --shadow-strong: 0 26px 64px rgba(32, 33, 36, 0.18);
 
   --font-sans: 'Google Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-mono: 'Google Sans Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -46,41 +54,42 @@
 }
 
 [data-theme='dark'] {
-  --surface-canvas: #0f1116;
-  --surface-panel: #171a22;
-  --surface-subtle: #1f232e;
-  --surface-code: #0a0c10;
+  --surface-canvas: #000000;
+  --surface-panel: #12141a;
+  --surface-subtle: #1c1f27;
+  --surface-veil: rgba(12, 14, 18, 0.78);
 
-  --ink-primary: #f1f3f4;
-  --ink-secondary: #c4c7c5;
+  --ink-primary: #ffffff;
+  --ink-secondary: #e3e6e8;
   --ink-muted: #9aa0a6;
-  --ink-code: #e8eaed;
 
-  --border-hairline: #2a2f3c;
-  --border-strong: #414859;
-  --dot-grid: rgba(138, 180, 248, 0.1);
+  --border-hairline: rgba(240, 240, 240, 0.15);
+  --border-strong: rgba(240, 240, 240, 0.36);
 
-  --shadow-soft: 0 8px 28px rgba(0, 0, 0, 0.42);
-  --shadow-strong: 0 24px 56px rgba(0, 0, 0, 0.65);
+  --mesh-opacity: 0.2;
+  --net-opacity: 0.55;
 
-  --g-blue: #8ab4f8;
-  --g-blue-vivid: #669df6;
-  --g-blue-soft: rgba(66, 133, 244, 0.16);
-  --g-blue-ink: #aecbfa;
+  --shadow-soft: 0 10px 32px rgba(0, 0, 0, 0.55);
+  --shadow-strong: 0 28px 68px rgba(0, 0, 0, 0.78);
+
+  --g-blue: #669df6;
+  --g-blue-vivid: #57caff;
+  --g-blue-soft: rgba(87, 202, 255, 0.14);
+  --g-blue-ink: #8ab4f8;
 
   --g-red: #f28b82;
-  --g-red-vivid: #ee675c;
+  --g-red-vivid: #ff7daf;
   --g-red-soft: rgba(234, 67, 53, 0.16);
   --g-red-ink: #f6aea9;
 
-  --g-yellow: #fdd663;
-  --g-yellow-vivid: #fcc934;
-  --g-yellow-soft: rgba(249, 171, 0, 0.16);
-  --g-yellow-ink: #fde293;
+  --g-yellow: #ffd427;
+  --g-yellow-vivid: #ffd427;
+  --g-yellow-soft: rgba(255, 212, 39, 0.15);
+  --g-yellow-ink: #ffe7a5;
 
-  --g-green: #81c995;
-  --g-green-vivid: #5bb974;
-  --g-green-soft: rgba(52, 168, 83, 0.16);
+  --g-green: #5cdb6d;
+  --g-green-vivid: #5cdb6d;
+  --g-green-soft: rgba(92, 219, 109, 0.15);
   --g-green-ink: #a8dab5;
 }
 

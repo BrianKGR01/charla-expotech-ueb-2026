@@ -4,28 +4,33 @@ import {
   computeProgress,
   mapKeyToAction,
   parseSlideHash,
+  resolvePhaseForSlide,
   resolveSwipeDirection,
 } from '@/lib/navigation';
+import { initNeuralBackground } from './neural-bg';
 
 function initKeynote() {
   const slides = Array.from(document.querySelectorAll<HTMLElement>('[data-slide]'));
   if (!slides.length) return;
 
-  const progressRail = document.querySelector<HTMLElement>('[data-progress-rail]');
+  const neuralCanvas = document.querySelector<HTMLCanvasElement>('[data-neural-canvas]');
+  const neuralBg = neuralCanvas ? initNeuralBackground(neuralCanvas) : null;
+
+  const progressBar = document.querySelector<HTMLElement>('[data-progress-bar]');
+  const stepDotsWrap = document.querySelector<HTMLElement>('[data-step-dots]');
   const hudCount = document.querySelector<HTMLElement>('[data-hud-count]');
   const prevBtn = document.querySelector<HTMLButtonElement>('[data-hud-prev]');
   const nextBtn = document.querySelector<HTMLButtonElement>('[data-hud-next]');
   const blackoutEl = document.querySelector<HTMLElement>('[data-blackout]');
   const indexModal = document.querySelector<HTMLElement>('[data-index-modal]');
-  const lightboxModal = document.querySelector<HTMLElement>('[data-lightbox-modal]');
-  const lightboxImg = document.querySelector<HTMLImageElement>('[data-lightbox-img]');
-  const lightboxCaption = document.querySelector<HTMLElement>('[data-lightbox-caption]');
+  const helpModal = document.querySelector<HTMLElement>('[data-help-modal]');
 
   let mode: 'plano' | 'presentacion' = 'plano';
   let currentIndex = parseSlideHash(window.location.hash, slides.length);
+  let revealedSteps = 0;
+  let activeTourIndex = 0;
   let activeTimeline: gsap.core.Timeline | null = null;
-  let orbitTween: gsap.core.Tween | null = null;
-  let requestedNativeFullscreen = false;
+  let pulseTween: gsap.core.Tween | null = null;
 
   const prefersReducedMotion = () =>
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -37,24 +42,49 @@ function initKeynote() {
   function applyTheme(theme: 'light' | 'dark') {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('ueb-keynote-theme', theme);
-    document.querySelectorAll<HTMLElement>('[data-toggle-theme]').forEach((btn) => {
-      btn.textContent = theme === 'dark' ? '☀️ Claro' : '🌙 Oscuro';
+    neuralBg?.refreshColors();
+  }
+
+  function getSlideSteps(slideEl: HTMLElement): HTMLElement[] {
+    return Array.from(slideEl.querySelectorAll<HTMLElement>('[data-step]')).sort(
+      (a, b) => Number(a.dataset.step ?? 0) - Number(b.dataset.step ?? 0),
+    );
+  }
+
+  function isUebTourSlide(slideEl: HTMLElement): boolean {
+    return slideEl.dataset.slideLayout === 'ueb-gallery';
+  }
+
+  function clearAllGsap() {
+    activeTimeline?.kill();
+    activeTimeline = null;
+    pulseTween?.kill();
+    pulseTween = null;
+    gsap.set(slides, { clearProps: 'all' });
+    gsap.set('[data-anim], [data-step], [data-evo-fill], [data-sdd-chip], .ag-pulse, .ueb-tour__frame, .ueb-tour__img', {
+      clearProps: 'all',
+    });
+    document.querySelectorAll<HTMLElement>('[data-step]').forEach((el) => {
+      el.removeAttribute('data-revealed');
     });
   }
 
-  function clearAllAnimations() {
-    activeTimeline?.kill();
-    activeTimeline = null;
-    orbitTween?.kill();
-    orbitTween = null;
-    gsap.set(slides, { clearProps: 'all' });
-    gsap.set('[data-anim]', { clearProps: 'all' });
+  function renderStepDots(total: number, done: number) {
+    if (!stepDotsWrap) return;
+    if (total <= 0) {
+      stepDotsWrap.innerHTML = '';
+      return;
+    }
+    stepDotsWrap.innerHTML = Array.from({ length: total })
+      .map((_, i) => `<span class="paso-dot ${i < done ? 'is-done' : ''}"></span>`)
+      .join('');
   }
 
-  function syncA11yAndHud() {
+  function syncChrome() {
     const activeSlide = slides[currentIndex];
     const accent = activeSlide?.dataset.accent ?? 'blue';
     document.documentElement.setAttribute('data-accent', accent);
+    neuralBg?.refreshColors();
 
     slides.forEach((slide, idx) => {
       const isCurrent = idx === currentIndex;
@@ -64,139 +94,307 @@ function initKeynote() {
       slide.inert = hidden;
     });
 
+    // Fases superiores
+    const activePhase = resolvePhaseForSlide(currentIndex);
+    document.querySelectorAll<HTMLElement>('[data-phase-btn]').forEach((btn) => {
+      const id = Number(btn.dataset.phaseBtn);
+      if (activePhase === id) btn.setAttribute('aria-current', 'step');
+      else btn.removeAttribute('aria-current');
+    });
+
     if (hudCount) {
       hudCount.textContent = `${String(currentIndex + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
     }
-    if (progressRail) {
-      progressRail.style.width = `${computeProgress(currentIndex, slides.length)}%`;
+
+    if (progressBar) {
+      const pct = computeProgress(currentIndex, slides.length);
+      if (mode === 'presentacion' && !prefersReducedMotion()) {
+        gsap.to(progressBar, { width: `${pct}%`, duration: 0.45, ease: 'power3.out' });
+      } else {
+        progressBar.style.width = `${pct}%`;
+      }
     }
-    if (prevBtn) prevBtn.disabled = currentIndex === 0;
-    if (nextBtn) nextBtn.disabled = currentIndex === slides.length - 1;
+
+    if (prevBtn) prevBtn.disabled = currentIndex === 0 && revealedSteps === 0;
+    if (nextBtn) {
+      const steps = getSlideSteps(activeSlide);
+      const atEndOfSlide = isUebTourSlide(activeSlide) ? activeTourIndex >= 7 : revealedSteps >= steps.length;
+      nextBtn.disabled = currentIndex === slides.length - 1 && atEndOfSlide;
+    }
+
+    const coverCta = document.querySelector<HTMLElement>('.cover-cta span');
+    if (coverCta) {
+      coverCta.textContent = mode === 'presentacion' ? 'Comenzar recorrido →' : '▶ Iniciar presentación';
+    }
 
     document.querySelectorAll<HTMLElement>('[data-jump-index]').forEach((btn) => {
       btn.classList.toggle('is-current', Number(btn.dataset.jumpIndex) === currentIndex);
     });
+
+    const steps = getSlideSteps(activeSlide);
+    if (isUebTourSlide(activeSlide)) {
+      renderStepDots(8, activeTourIndex + 1);
+    } else {
+      renderStepDots(steps.length, revealedSteps);
+    }
   }
 
-  function animateActiveSlide(direction: -1 | 0 | 1) {
+  function updateEvolutionBar(slideEl: HTMLElement, stepCount: number, revealed: number) {
+    const fill = slideEl.querySelector<HTMLElement>('[data-evo-fill]');
+    if (!fill || stepCount <= 0) return;
+    const ratio = revealed === 0 ? 0.06 : Math.min(1, revealed / stepCount);
+    gsap.to(fill, { scaleX: ratio, duration: 0.55, ease: 'expo.out' });
+  }
+
+  function selectUebPhoto(slideEl: HTMLElement, nextPhotoIdx: number) {
+    const frames = Array.from(slideEl.querySelectorAll<HTMLElement>('[data-tour-frame]'));
+    const buttons = Array.from(slideEl.querySelectorAll<HTMLElement>('[data-tour-btn]'));
+    if (!frames.length) return;
+
+    const clamped = Math.max(0, Math.min(frames.length - 1, nextPhotoIdx));
+    activeTourIndex = clamped;
+
+    buttons.forEach((btn, idx) => btn.classList.toggle('is-active', idx === clamped));
+    frames.forEach((frame, idx) => {
+      const isShown = idx === clamped;
+      frame.classList.toggle('is-shown', isShown);
+      if (mode === 'presentacion' && !prefersReducedMotion()) {
+        if (isShown) {
+          gsap.fromTo(frame, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: 'power2.out' });
+          const img = frame.querySelector('img');
+          if (img) {
+            gsap.fromTo(img, { scale: 1.09 }, { scale: 1, duration: 1.4, ease: 'power2.out' });
+          }
+        } else {
+          gsap.to(frame, { opacity: 0, duration: 0.25 });
+        }
+      }
+    });
+
+    syncChrome();
+  }
+
+  function animateSlideEntrance(slideEl: HTMLElement, direction: -1 | 0 | 1) {
     if (mode !== 'presentacion' || prefersReducedMotion()) return;
 
-    const slideEl = slides[currentIndex];
-    if (!slideEl) return;
-
     activeTimeline?.kill();
-    orbitTween?.kill();
-    orbitTween = null;
+    pulseTween?.kill();
+    pulseTween = null;
 
-    const animTargets = slideEl.querySelectorAll<HTMLElement>('[data-anim]');
-    gsap.set(animTargets, { clearProps: 'all' });
+    const animEls = slideEl.querySelectorAll<HTMLElement>('[data-anim]');
+    gsap.set(animEls, { clearProps: 'all' });
 
-    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
     activeTimeline = tl;
 
-    // Entrada general direccional
+    // Transición cinemática de escena
     if (direction !== 0) {
       tl.fromTo(
         slideEl,
-        { opacity: 0, x: direction * 44 },
-        { opacity: 1, x: 0, duration: 0.36, clearProps: 'transform' },
+        { opacity: 0, x: direction * 70, filter: 'blur(4px)' },
+        { opacity: 1, x: 0, filter: 'blur(0px)', duration: 0.48, clearProps: 'transform,filter' },
         0,
       );
     } else {
-      tl.fromTo(slideEl, { opacity: 0 }, { opacity: 1, duration: 0.32 }, 0);
-    }
-
-    const fadeDown = slideEl.querySelectorAll('[data-anim="fade-down"]');
-    if (fadeDown.length) {
-      tl.from(fadeDown, { y: -16, opacity: 0, duration: 0.35 }, 0.05);
+      tl.fromTo(slideEl, { opacity: 0 }, { opacity: 1, duration: 0.36 }, 0);
     }
 
     const titles = slideEl.querySelectorAll('[data-anim="title-reveal"]');
     if (titles.length) {
-      tl.from(titles, { y: 32, opacity: 0, duration: 0.52 }, 0.08);
+      tl.from(
+        titles,
+        { y: 46, opacity: 0, clipPath: 'inset(0 0 100% 0)', duration: 0.68, clearProps: 'clipPath' },
+        0.08,
+      );
     }
 
-    const lineGrow = slideEl.querySelectorAll('[data-anim="line-grow"]');
-    if (lineGrow.length) {
-      tl.from(lineGrow, { scaleX: 0, duration: 0.55, ease: 'power2.out' }, 0.14);
+    const lines = slideEl.querySelectorAll('[data-anim="line-grow"]');
+    if (lines.length) {
+      tl.from(lines, { scaleX: 0, duration: 0.72, ease: 'expo.out' }, 0.16);
     }
 
+    // Efecto especial Parental Advisory: golpe + vibración visceral
     const stamp = slideEl.querySelectorAll('[data-anim="stamp-slam"]');
     if (stamp.length) {
       tl.fromTo(
         stamp,
-        { scale: 2.15, opacity: 0, rotation: -12 },
-        { scale: 1, opacity: 1, rotation: -2, duration: 0.55, ease: 'back.out(1.75)' },
-        0.1,
+        { scale: 3.1, opacity: 0, rotation: -18, filter: 'blur(10px)' },
+        {
+          scale: 1,
+          opacity: 1,
+          rotation: -3,
+          filter: 'blur(0px)',
+          duration: 0.62,
+          ease: 'expo.out',
+          clearProps: 'filter',
+        },
+        0.08,
+      ).to(
+        slideEl,
+        {
+          keyframes: [{ x: -8 }, { x: 8 }, { x: -5 }, { x: 5 }, { x: 0 }],
+          duration: 0.32,
+          ease: 'power2.out',
+          clearProps: 'x',
+        },
+        0.58,
       );
     }
 
     const fadeUp = slideEl.querySelectorAll('[data-anim="fade-up"]');
     if (fadeUp.length) {
-      tl.from(fadeUp, { y: 22, opacity: 0, duration: 0.44, stagger: 0.07 }, 0.18);
+      tl.from(fadeUp, { y: 28, opacity: 0, duration: 0.5, stagger: 0.08 }, 0.18);
     }
 
-    const staggerItems = slideEl.querySelectorAll('[data-anim="stagger-item"]');
-    if (staggerItems.length) {
-      tl.from(staggerItems, { y: 26, opacity: 0, duration: 0.45, stagger: 0.09 }, 0.22);
+    const staggers = slideEl.querySelectorAll('[data-anim="stagger-item"]');
+    if (staggers.length) {
+      tl.from(staggers, { y: 34, opacity: 0, duration: 0.52, stagger: 0.1 }, 0.24);
     }
 
-    const photoPop = slideEl.querySelectorAll('[data-anim="photo-pop"]');
-    if (photoPop.length) {
-      tl.from(
-        photoPop,
-        { scale: 0.88, y: 20, opacity: 0, duration: 0.42, stagger: 0.055, ease: 'power2.out' },
-        0.18,
+    // Contadores numéricos animados (7+, 2, 3, +10, +5)
+    slideEl.querySelectorAll<HTMLElement>('[data-count-to]').forEach((el) => {
+      const target = Number(el.dataset.countTo ?? 0);
+      const prefix = el.dataset.countPrefix ?? '';
+      const suffix = el.dataset.countSuffix ?? '';
+      const counter = { val: 0 };
+      tl.to(
+        counter,
+        {
+          val: target,
+          duration: 1.05,
+          ease: 'power2.out',
+          snap: { val: 1 },
+          onUpdate: () => {
+            el.textContent = `${prefix}${Math.round(counter.val)}${suffix}`;
+          },
+        },
+        0.3,
+      );
+    });
+
+    // Chips secuenciales de SDD
+    const sddChips = slideEl.querySelectorAll('[data-sdd-chip]');
+    if (sddChips.length) {
+      tl.from(sddChips, { scale: 0.86, y: 16, opacity: 0, duration: 0.42, stagger: 0.09, ease: 'back.out(1.4)' }, 0.24);
+    }
+
+    // Pulso animado en pipeline de Google Antigravity
+    const pulses = slideEl.querySelectorAll('.ag-pulse');
+    if (pulses.length) {
+      pulseTween = gsap.fromTo(
+        pulses,
+        { xPercent: -100 },
+        { xPercent: 260, duration: 1.5, repeat: -1, ease: 'power1.inOut', stagger: 0.4 },
       );
     }
 
-    const orbits = slideEl.querySelectorAll('[data-anim="orbit"]');
-    if (orbits.length) {
-      orbitTween = gsap.to(orbits, {
-        y: 'random(-14, 14)',
-        x: 'random(-10, 10)',
-        rotation: 'random(-8, 8)',
-        duration: 4.5,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-        stagger: 0.35,
-      });
+    // Barra inicial de evolución
+    if (slideEl.hasAttribute('data-evo-slide') || slideEl.querySelector('[data-evo-fill]')) {
+      const steps = getSlideSteps(slideEl);
+      updateEvolutionBar(slideEl, steps.length, revealedSteps);
     }
   }
 
-  function goToSlide(targetIndex: number, direction: -1 | 0 | 1 = 0) {
-    const nextIdx = clampIndex(targetIndex, slides.length);
-    if (nextIdx === currentIndex && direction !== 0) return;
-    currentIndex = nextIdx;
-    syncA11yAndHud();
-    history.replaceState(null, '', `#/${currentIndex + 1}`);
+  function revealStepElement(el: HTMLElement) {
+    el.setAttribute('data-revealed', 'true');
+    if (prefersReducedMotion()) return;
+    gsap.fromTo(
+      el,
+      { y: 42, scale: 0.96, opacity: 0 },
+      { y: 0, scale: 1, opacity: 1, duration: 0.56, ease: 'power3.out', clearProps: 'transform' },
+    );
+  }
+
+  function prepareSlide(index: number, direction: -1 | 0 | 1, revealAllSteps = false) {
+    currentIndex = clampIndex(index, slides.length);
+    const slideEl = slides[currentIndex];
+    const steps = getSlideSteps(slideEl);
 
     if (mode === 'presentacion') {
-      slides[currentIndex].scrollTop = 0;
-      animateActiveSlide(direction);
+      if (isUebTourSlide(slideEl)) {
+        activeTourIndex = revealAllSteps ? 7 : 0;
+        revealedSteps = 0;
+      } else if (revealAllSteps) {
+        revealedSteps = steps.length;
+        steps.forEach((s) => s.setAttribute('data-revealed', 'true'));
+      } else {
+        revealedSteps = 0;
+        steps.forEach((s) => s.removeAttribute('data-revealed'));
+      }
+
+      syncChrome();
+      history.replaceState(null, '', `#/${currentIndex + 1}`);
+      slideEl.scrollTop = 0;
+      animateSlideEntrance(slideEl, direction);
+      if (isUebTourSlide(slideEl)) {
+        selectUebPhoto(slideEl, activeTourIndex);
+      }
     } else {
-      slides[currentIndex].scrollIntoView({ behavior: 'smooth', block: 'start' });
+      syncChrome();
+      history.replaceState(null, '', `#/${currentIndex + 1}`);
+      slideEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function advance() {
+    if (mode !== 'presentacion') return;
+    const slideEl = slides[currentIndex];
+
+    // En la galería UEB, avanzar recorre las 8 fotos suavemente con GSAP antes de pasar a Slide 16
+    if (isUebTourSlide(slideEl) && activeTourIndex < 7) {
+      selectUebPhoto(slideEl, activeTourIndex + 1);
+      return;
+    }
+
+    const steps = getSlideSteps(slideEl);
+    if (revealedSteps < steps.length) {
+      const nextStep = steps[revealedSteps];
+      revealedSteps += 1;
+      revealStepElement(nextStep);
+      updateEvolutionBar(slideEl, steps.length, revealedSteps);
+      syncChrome();
+      return;
+    }
+
+    if (currentIndex < slides.length - 1) {
+      prepareSlide(currentIndex + 1, 1, false);
+    }
+  }
+
+  function retreat() {
+    if (mode !== 'presentacion') return;
+    const slideEl = slides[currentIndex];
+
+    if (isUebTourSlide(slideEl) && activeTourIndex > 0) {
+      selectUebPhoto(slideEl, activeTourIndex - 1);
+      return;
+    }
+
+    const steps = getSlideSteps(slideEl);
+    if (revealedSteps > 0) {
+      revealedSteps -= 1;
+      steps[revealedSteps]?.removeAttribute('data-revealed');
+      updateEvolutionBar(slideEl, steps.length, revealedSteps);
+      syncChrome();
+      return;
+    }
+
+    if (currentIndex > 0) {
+      prepareSlide(currentIndex - 1, -1, true);
     }
   }
 
   async function enterPresentation(startIdx?: number) {
     mode = 'presentacion';
-    if (typeof startIdx === 'number') {
-      currentIndex = clampIndex(startIdx, slides.length);
-    }
     document.body.setAttribute('data-mode', 'presentacion');
-    syncA11yAndHud();
-    history.replaceState(null, '', `#/${currentIndex + 1}`);
-    animateActiveSlide(0);
+    neuralBg?.setActive(true);
+    prepareSlide(typeof startIdx === 'number' ? startIdx : currentIndex, 0, false);
 
-    // Intenta fullscreen nativo en escritorio (si el navegador lo permite)
     if (window.innerWidth > 820 && !document.fullscreenElement && document.documentElement.requestFullscreen) {
       try {
-        requestedNativeFullscreen = true;
         await document.documentElement.requestFullscreen();
       } catch {
-        requestedNativeFullscreen = false;
+        // Fallback limpio a full-viewport 100vw x 100dvh
       }
     }
   }
@@ -205,9 +403,10 @@ function initKeynote() {
     if (mode !== 'presentacion') return;
     mode = 'plano';
     blackoutEl?.setAttribute('hidden', '');
-    clearAllAnimations();
+    clearAllGsap();
     document.body.setAttribute('data-mode', 'plano');
-    syncA11yAndHud();
+    neuralBg?.setActive(false);
+    syncChrome();
 
     if (document.fullscreenElement && document.exitFullscreen) {
       try {
@@ -216,30 +415,64 @@ function initKeynote() {
         // ignore
       }
     }
-    requestedNativeFullscreen = false;
     slides[currentIndex]?.scrollIntoView({ behavior: 'auto', block: 'start' });
   }
 
-  function toggleOverview(force?: boolean) {
-    if (!indexModal) return;
-    const isHidden = indexModal.hasAttribute('hidden');
+  function toggleModal(el: HTMLElement | null, force?: boolean) {
+    if (!el) return;
+    const isHidden = el.hasAttribute('hidden');
     const show = force !== undefined ? force : isHidden;
-    if (show) indexModal.removeAttribute('hidden');
-    else indexModal.setAttribute('hidden', '');
+    if (show) el.removeAttribute('hidden');
+    else el.setAttribute('hidden', '');
   }
 
-  function closeLightbox() {
-    lightboxModal?.setAttribute('hidden', '');
-  }
-
-  // Botones UI
+  // Controles UI
   document.querySelectorAll('[data-start-presentation]').forEach((btn) => {
-    btn.addEventListener('click', () => enterPresentation(currentIndex));
+    btn.addEventListener('click', () => {
+      if (mode === 'presentacion') advance();
+      else enterPresentation(currentIndex);
+    });
   });
 
-  document.querySelector('[data-exit-presentation]')?.addEventListener('click', exitPresentation);
-  prevBtn?.addEventListener('click', () => goToSlide(currentIndex - 1, -1));
-  nextBtn?.addEventListener('click', () => goToSlide(currentIndex + 1, 1));
+  document.querySelector('[data-toggle-mode]')?.addEventListener('click', () => {
+    if (mode === 'plano') enterPresentation(currentIndex);
+    else exitPresentation();
+  });
+
+  document.querySelector('[data-toggle-fullscreen]')?.addEventListener('click', async () => {
+    if (mode === 'plano') {
+      await enterPresentation(currentIndex);
+      return;
+    }
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      try {
+        await document.documentElement.requestFullscreen();
+      } catch {
+        // ignore
+      }
+    } else if (document.fullscreenElement && document.exitFullscreen) {
+      try {
+        await document.exitFullscreen();
+      } catch {
+        // ignore
+      }
+    }
+  });
+
+  document.querySelector('[data-brand-home]')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    prepareSlide(0, -1, false);
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-phase-btn]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = Number(btn.dataset.phaseSlide ?? 0);
+      prepareSlide(target, target >= currentIndex ? 1 : -1, false);
+    });
+  });
+
+  prevBtn?.addEventListener('click', retreat);
+  nextBtn?.addEventListener('click', advance);
 
   document.querySelectorAll('[data-toggle-theme]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -248,46 +481,30 @@ function initKeynote() {
     });
   });
 
-  document.querySelectorAll('[data-open-index]').forEach((btn) => {
-    btn.addEventListener('click', () => toggleOverview());
-  });
-  document.querySelector('[data-close-index]')?.addEventListener('click', () => toggleOverview(false));
+  document.querySelector('[data-open-index]')?.addEventListener('click', () => toggleModal(indexModal));
+  document.querySelector('[data-close-index]')?.addEventListener('click', () => toggleModal(indexModal, false));
+  document.querySelector('[data-open-help]')?.addEventListener('click', () => toggleModal(helpModal));
+  document.querySelector('[data-close-help]')?.addEventListener('click', () => toggleModal(helpModal, false));
 
   document.querySelectorAll<HTMLElement>('[data-jump-index]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const idx = Number(btn.dataset.jumpIndex ?? 0);
-      toggleOverview(false);
-      goToSlide(idx, idx > currentIndex ? 1 : -1);
+      const target = Number(btn.dataset.jumpIndex ?? 0);
+      toggleModal(indexModal, false);
+      prepareSlide(target, target >= currentIndex ? 1 : -1, false);
     });
   });
 
-  // Lightbox para las 8 fotos reales de la UEB
-  document.querySelectorAll<HTMLElement>('[data-lightbox-open]').forEach((tile) => {
-    tile.addEventListener('click', () => {
-      const img = tile.querySelector('img');
-      if (img && lightboxImg && lightboxModal) {
-        lightboxImg.src = img.currentSrc || img.src;
-        lightboxImg.alt = img.alt;
-        if (lightboxCaption) lightboxCaption.textContent = tile.dataset.lightboxCaption ?? img.alt;
-        lightboxModal.removeAttribute('hidden');
-      }
+  // Clic en la lista del tour de 8 fotos UEB
+  const uebSlide = document.querySelector<HTMLElement>('[data-slide-layout="ueb-gallery"]');
+  if (uebSlide) {
+    uebSlide.querySelectorAll<HTMLElement>('[data-tour-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectUebPhoto(uebSlide, Number(btn.dataset.tourBtn ?? 0));
+      });
     });
-  });
-
-  document.querySelector('[data-close-lightbox]')?.addEventListener('click', closeLightbox);
-  lightboxModal?.addEventListener('click', (e) => {
-    if (e.target === lightboxModal) closeLightbox();
-  });
+  }
 
   blackoutEl?.addEventListener('click', () => blackoutEl.setAttribute('hidden', ''));
-
-  // Salida limpia cuando el usuario presiona Esc en fullscreen nativo
-  document.addEventListener('fullscreenchange', () => {
-    if (requestedNativeFullscreen && !document.fullscreenElement && mode === 'presentacion') {
-      requestedNativeFullscreen = false;
-      exitPresentation();
-    }
-  });
 
   // Teclado y puntero / clicker
   document.addEventListener('keydown', (event) => {
@@ -295,7 +512,13 @@ function initKeynote() {
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
     const action = mapKeyToAction(event.key);
-    if (!action) return;
+    if (!action) {
+      if (event.key === 'l' || event.key === 'L') {
+        if (mode === 'plano') enterPresentation(currentIndex);
+        else exitPresentation();
+      }
+      return;
+    }
 
     if (action === 'theme') {
       const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -304,21 +527,26 @@ function initKeynote() {
     }
 
     if (action === 'overview') {
-      toggleOverview();
+      toggleModal(indexModal);
+      return;
+    }
+
+    if (action === 'help') {
+      toggleModal(helpModal);
       return;
     }
 
     if (action === 'exit') {
-      if (lightboxModal && !lightboxModal.hasAttribute('hidden')) {
-        closeLightbox();
-        return;
-      }
       if (blackoutEl && !blackoutEl.hasAttribute('hidden')) {
         blackoutEl.setAttribute('hidden', '');
         return;
       }
       if (indexModal && !indexModal.hasAttribute('hidden')) {
-        toggleOverview(false);
+        toggleModal(indexModal, false);
+        return;
+      }
+      if (helpModal && !helpModal.hasAttribute('hidden')) {
+        toggleModal(helpModal, false);
         return;
       }
       if (mode === 'presentacion') {
@@ -333,7 +561,6 @@ function initKeynote() {
       return;
     }
 
-    // Navegación con flechas y puntero/clicker (activa en Modo Presentación)
     if (mode === 'presentacion') {
       if (action === 'blackout' && blackoutEl) {
         event.preventDefault();
@@ -343,21 +570,21 @@ function initKeynote() {
       }
       if (action === 'next') {
         event.preventDefault();
-        goToSlide(currentIndex + 1, 1);
+        advance();
       } else if (action === 'prev') {
         event.preventDefault();
-        goToSlide(currentIndex - 1, -1);
+        retreat();
       } else if (action === 'first') {
         event.preventDefault();
-        goToSlide(0, -1);
+        prepareSlide(0, -1, false);
       } else if (action === 'last') {
         event.preventDefault();
-        goToSlide(slides.length - 1, 1);
+        prepareSlide(slides.length - 1, 1, false);
       }
     }
   });
 
-  // Swipe táctil en mobile dentro de Modo Presentación (dispara animaciones GSAP)
+  // Swipe táctil en móvil dentro de Modo Presentación (dispara animaciones GSAP y pasos)
   let touchStartX = 0;
   let touchStartY = 0;
   document.addEventListener(
@@ -380,9 +607,8 @@ function initKeynote() {
         e.changedTouches[0].clientX,
         e.changedTouches[0].clientY,
       );
-      if (dir !== 0) {
-        goToSlide(currentIndex + dir, dir);
-      }
+      if (dir === 1) advance();
+      else if (dir === -1) retreat();
     },
     { passive: true },
   );
@@ -390,7 +616,8 @@ function initKeynote() {
   // Estado inicial: Vista Plana vertical sin animaciones
   applyTheme(initialTheme);
   document.body.setAttribute('data-mode', 'plano');
-  syncA11yAndHud();
+  neuralBg?.setActive(false);
+  syncChrome();
 }
 
 initKeynote();

@@ -38,7 +38,7 @@ describe('keynote clicker, swipe & navigation helpers', () => {
   });
 
   it('genera SVG QR válido para comunidad y charla', async () => {
-    const svg = await generateQrSvg('https://linktr.ee/gdgsantacruz');
+    const svg = await generateQrSvg('https://linktr.ee/GDG.SantaCruz');
     expect(svg).toContain('<svg');
     expect(svg).toContain('</svg>');
   });

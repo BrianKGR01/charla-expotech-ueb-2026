@@ -3,7 +3,7 @@ import type { AccentColor } from '@/lib/navigation';
 /**
  * URL editable en una sola línea: reemplaza con el Linktree exacto de GDG Santa Cruz cuando lo confirmes.
  */
-export const GDG_LINKTREE_URL = 'https://linktr.ee/gdgsantacruz';
+export const GDG_LINKTREE_URL = 'https://linktr.ee/GDG.SantaCruz';
 
 export const TALK_META = {
   title: 'El nuevo estándar de la ingeniería: dirigir agentes de IA para crear software, investigación y negocio',
